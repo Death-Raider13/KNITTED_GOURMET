@@ -2,7 +2,7 @@ import { Resend } from "resend"
 import * as SibApiV3Sdk from "@sendinblue/client" // Brevo SDK
 import nodemailer from "nodemailer"
 
-interface EmailContent {
+export interface EmailContent {
   to: string
   subject: string
   html: string
@@ -10,7 +10,7 @@ interface EmailContent {
   from?: string // Optional, will default to EMAIL_FROM env
 }
 
-interface EmailResult {
+export interface EmailResult {
   success: boolean
   provider?: string
   attempts: number
@@ -72,7 +72,9 @@ export class EmailService {
     return EmailService.instance
   }
 
-  private async sendViaResend(content: EmailContent): Promise<boolean> {
+  // These methods are made public for testing purposes in the server action,
+  // but are generally considered internal to the service.
+  public async sendViaResend(content: EmailContent): Promise<boolean> {
     if (!this.resend) {
       return false
     }
@@ -97,7 +99,7 @@ export class EmailService {
     }
   }
 
-  private async sendViaBrevo(content: EmailContent): Promise<boolean> {
+  public async sendViaBrevo(content: EmailContent): Promise<boolean> {
     if (!this.brevoApiInstance) {
       return false
     }
@@ -118,7 +120,7 @@ export class EmailService {
     }
   }
 
-  private async sendViaSMTP(content: EmailContent): Promise<boolean> {
+  public async sendViaSMTP(content: EmailContent): Promise<boolean> {
     if (!this.smtpTransporter) {
       return false
     }
@@ -170,7 +172,9 @@ export class EmailService {
   }
 
   public generateVerificationEmail(toEmail: string, verificationCode: string, userName: string): EmailContent {
-    const verificationLink = `${process.env.NEXT_PUBLIC_BASE_URL}/auth/verify-email?email=${encodeURIComponent(toEmail)}&code=${verificationCode}`
+    // NEXT_PUBLIC_BASE_URL must be set in Vercel environment variables
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"
+    const verificationLink = `${baseUrl}/auth/verify-email?email=${encodeURIComponent(toEmail)}&code=${verificationCode}`
 
     return {
       to: toEmail,
@@ -179,7 +183,7 @@ export class EmailService {
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
           <div style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
             <div style="text-align: center; margin-bottom: 20px;">
-              <img src="https://knitted-gourmet-ecommerce.vercel.app/placeholder-logo.png" alt="KNITTED_GOURMET Logo" style="max-width: 150px;">
+              <img src="${baseUrl}/placeholder-logo.png" alt="KNITTED_GOURMET Logo" style="max-width: 150px;">
             </div>
             <h2 style="color: #4CAF50;">Hello ${userName},</h2>
             <p>Thank you for registering with KNITTED_GOURMET Nigeria! To activate your account, please verify your email address by entering the code below on our verification page:</p>

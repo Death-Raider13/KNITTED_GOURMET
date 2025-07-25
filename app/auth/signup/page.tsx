@@ -15,8 +15,8 @@ import { Eye, EyeOff, Mail, Lock, User, Phone, AlertCircle, CheckCircle } from "
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { useToast } from "@/hooks/use-toast"
-import { EmailService } from "@/lib/email-service"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { sendVerificationEmailAction } from "@/actions/email" // Import the server action
 
 // Mock user database - In production, this would be in your database
 // NOTE: For a real application, this data should be stored in a secure database,
@@ -126,7 +126,7 @@ export default function SignUpPage() {
       validateForm()
 
       // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      await new Promise((resolve) => setTimeout(resolve, 500))
 
       // Create new user (initially unverified)
       const newUser = {
@@ -144,19 +144,14 @@ export default function SignUpPage() {
       // Add to mock database
       mockUsers.push(newUser)
 
-      // Generate verification code
-      const verificationCode = Math.random().toString(36).substr(2, 6).toUpperCase()
-
-      // Send verification email with enhanced service
+      // Send verification email via Server Action
       setEmailStatus({ sending: true, sent: false, failed: false })
 
-      const emailService = EmailService.getInstance()
-      const emailResult = await emailService.sendEmail(
-        emailService.generateVerificationEmail(
-          formData.email,
-          verificationCode,
-          `${formData.firstName} ${formData.lastName}`,
-        ),
+      const emailResult = await sendVerificationEmailAction(
+        formData.email,
+        `${formData.firstName} ${formData.lastName}`,
+        accountType,
+        newUser.id,
       )
 
       if (emailResult.success) {
@@ -168,13 +163,13 @@ export default function SignUpPage() {
           attempts: emailResult.attempts,
         })
 
-        // Store temporary user data for verification
+        // Store temporary user data for verification (client-side for demo)
         localStorage.setItem(
           "pendingVerification",
           JSON.stringify({
             userId: newUser.id,
-            email: newUser.email,
-            verificationCode: verificationCode,
+            email: formData.email,
+            verificationCode: emailResult.verificationCode, // Get code from server action
             accountType: accountType,
             userName: `${formData.firstName} ${formData.lastName}`,
             timestamp: Date.now(),
@@ -202,8 +197,8 @@ export default function SignUpPage() {
           "pendingVerification",
           JSON.stringify({
             userId: newUser.id,
-            email: newUser.email,
-            verificationCode: verificationCode,
+            email: formData.email,
+            verificationCode: emailResult.verificationCode, // Still get code for manual entry
             accountType: accountType,
             userName: `${formData.firstName} ${formData.lastName}`,
             timestamp: Date.now(),

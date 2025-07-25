@@ -1,140 +1,92 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table"
+import { useEffect, useState } from "react"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { AlertCircle, CheckCircle, XCircle, Mail, Clock } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Loader2, RefreshCw, Mail, CheckCircle, XCircle } from "lucide-react"
+import { getEmailLogsAction, testEmailConfigurationAction } from "@/actions/email" // Import server actions
+import { useToast } from "@/hooks/use-toast"
 
-// Mock data for demonstration purposes
-interface EmailLogEntry {
-  id: string
+interface EmailLog {
+  id: number
   timestamp: string
-  recipient: string
+  to: string
   subject: string
-  status: "sent" | "failed" | "pending"
   provider: string
-  attempts: number
+  attempts?: number
+  status: "sent" | "failed"
   error?: string
 }
 
-const mockEmailLogs: EmailLogEntry[] = [
-  {
-    id: "e001",
-    timestamp: "2024-07-25T10:00:00Z",
-    recipient: "customer@example.com",
-    subject: "Welcome to KNITTED_GOURMET",
-    status: "sent",
-    provider: "Resend",
-    attempts: 1,
-  },
-  {
-    id: "e002",
-    timestamp: "2024-07-25T10:05:00Z",
-    recipient: "vendor@example.com",
-    subject: "Vendor Account Activation",
-    status: "failed",
-    provider: "Brevo",
-    attempts: 2,
-    error: "API rate limit exceeded",
-  },
-  {
-    id: "e003",
-    timestamp: "2024-07-25T10:10:00Z",
-    recipient: "admin@example.com",
-    subject: "New User Registered",
-    status: "sent",
-    provider: "SMTP",
-    attempts: 1,
-  },
-  {
-    id: "e004",
-    timestamp: "2024-07-25T10:15:00Z",
-    recipient: "customer2@example.com",
-    subject: "Verify Your Email",
-    status: "pending",
-    provider: "Resend",
-    attempts: 1,
-  },
-  {
-    id: "e005",
-    timestamp: "2024-07-25T10:20:00Z",
-    recipient: "failed@example.com",
-    subject: "Password Reset",
-    status: "failed",
-    provider: "Resend",
-    attempts: 3,
-    error: "Invalid recipient address",
-  },
-]
+interface ProviderTestResult {
+  name: string
+  status: string
+  responseTime: number
+}
 
 export function EmailSystemMonitor() {
-  const [emailLogs, setEmailLogs] = useState<EmailLogEntry[]>(mockEmailLogs)
-  const [statusSummary, setStatusSummary] = useState({
-    total: 0,
-    sent: 0,
-    failed: 0,
-    pending: 0,
-  })
+  const [emailLogs, setEmailLogs] = useState<EmailLog[]>([])
+  const [loadingLogs, setLoadingLogs] = useState(true)
+  const [testResults, setTestResults] = useState<ProviderTestResult[]>([])
+  const [testingConfig, setTestingConfig] = useState(false)
+  const [overallTestStatus, setOverallTestStatus] = useState<string>("Unknown")
+  const { toast } = useToast()
+
+  const fetchEmailLogs = async () => {
+    setLoadingLogs(true)
+    try {
+      const result = await getEmailLogsAction() // Call server action
+      setEmailLogs(result.recentLogs)
+      toast({
+        title: "Email Logs Refreshed",
+        description: "Latest email delivery logs fetched.",
+      })
+    } catch (error) {
+      console.error("Failed to fetch email logs:", error)
+      toast({
+        title: "Error Fetching Logs",
+        description: "Could not retrieve email logs from the server.",
+        variant: "destructive",
+      })
+    } finally {
+      setLoadingLogs(false)
+    }
+  }
+
+  const testEmailConfig = async () => {
+    setTestingConfig(true)
+    setTestResults([])
+    setOverallTestStatus("Testing...")
+    try {
+      const result = await testEmailConfigurationAction() // Call server action
+      setTestResults(result.providers)
+      setOverallTestStatus(result.overallStatus)
+      toast({
+        title: "Email Configuration Test Complete",
+        description: "Results for all providers are available.",
+      })
+    } catch (error) {
+      console.error("Failed to test email configuration:", error)
+      setOverallTestStatus("Error during test")
+      toast({
+        title: "Error Testing Configuration",
+        description: "An error occurred while testing email providers.",
+        variant: "destructive",
+      })
+    } finally {
+      setTestingConfig(false)
+    }
+  }
 
   useEffect(() => {
-    // In a real application, you would fetch this data from a backend API
-    // For now, we'll use mock data and simulate updates
-    const updateSummary = () => {
-      const total = emailLogs.length
-      const sent = emailLogs.filter((log) => log.status === "sent").length
-      const failed = emailLogs.filter((log) => log.status === "failed").length
-      const pending = emailLogs.filter((log) => log.status === "pending").length
-      setStatusSummary({ total, sent, failed, pending })
-    }
+    fetchEmailLogs()
+    testEmailConfig()
+  }, [])
 
-    updateSummary()
-
-    // Simulate new logs or status changes over time
-    const interval = setInterval(() => {
-      // Example: Add a new random log entry
-      const newLog: EmailLogEntry = {
-        id: `e${emailLogs.length + 1}`,
-        timestamp: new Date().toISOString(),
-        recipient: `user${emailLogs.length + 1}@example.com`,
-        subject: "New Notification",
-        status: Math.random() > 0.8 ? "failed" : "sent",
-        provider: ["Resend", "Brevo", "SMTP"][Math.floor(Math.random() * 3)],
-        attempts: Math.floor(Math.random() * 3) + 1,
-        error: Math.random() > 0.9 ? "Temporary server error" : undefined,
-      }
-      // To avoid infinite growth in demo, cap at 10 logs
-      setEmailLogs((prevLogs) => [newLog, ...prevLogs].slice(0, 10))
-    }, 15000) // Add a new log every 15 seconds
-
-    return () => clearInterval(interval)
-  }, [emailLogs]) // Re-run effect when emailLogs change to update summary
-
-  const getStatusBadge = (status: EmailLogEntry["status"]) => {
-    switch (status) {
-      case "sent":
-        return <Badge variant="success">Sent</Badge>
-      case "failed":
-        return <Badge variant="destructive">Failed</Badge>
-      case "pending":
-        return <Badge variant="secondary">Pending</Badge>
-      default:
-        return <Badge variant="outline">Unknown</Badge>
-    }
-  }
-
-  const getStatusIcon = (status: EmailLogEntry["status"]) => {
-    switch (status) {
-      case "sent":
-        return <CheckCircle className="h-4 w-4 text-green-500" />
-      case "failed":
-        return <XCircle className="h-4 w-4 text-red-500" />
-      case "pending":
-        return <Clock className="h-4 w-4 text-yellow-500" />
-      default:
-        return <AlertCircle className="h-4 w-4 text-gray-500" />
-    }
-  }
+  const totalSent = emailLogs.filter((log) => log.status === "sent").length
+  const totalFailed = emailLogs.filter((log) => log.status === "failed").length
 
   return (
     <Card className="w-full">
@@ -142,61 +94,148 @@ export function EmailSystemMonitor() {
         <CardTitle className="flex items-center gap-2">
           <Mail className="h-6 w-6" /> Email System Monitor
         </CardTitle>
-        <CardDescription>Overview of email delivery status and recent logs.</CardDescription>
+        <CardDescription>Monitor the health and delivery status of your email services.</CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <Card className="text-center p-4">
-            <CardTitle className="text-xl">{statusSummary.total}</CardTitle>
-            <CardDescription>Total Emails</CardDescription>
+      <CardContent className="space-y-8">
+        {/* Summary Section */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Emails Sent</CardTitle>
+              <CheckCircle className="h-4 w-4 text-green-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{totalSent}</div>
+              <p className="text-xs text-muted-foreground">Successfully delivered</p>
+            </CardContent>
           </Card>
-          <Card className="text-center p-4 border-green-200 bg-green-50">
-            <CardTitle className="text-xl text-green-700">{statusSummary.sent}</CardTitle>
-            <CardDescription>Sent Successfully</CardDescription>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Emails Failed</CardTitle>
+              <XCircle className="h-4 w-4 text-red-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{totalFailed}</div>
+              <p className="text-xs text-muted-foreground">Delivery attempts failed</p>
+            </CardContent>
           </Card>
-          <Card className="text-center p-4 border-red-200 bg-red-50">
-            <CardTitle className="text-xl text-red-700">{statusSummary.failed}</CardTitle>
-            <CardDescription>Failed Deliveries</CardDescription>
-          </Card>
-          <Card className="text-center p-4 border-yellow-200 bg-yellow-50">
-            <CardTitle className="text-xl text-yellow-700">{statusSummary.pending}</CardTitle>
-            <CardDescription>Pending</CardDescription>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Overall Provider Status</CardTitle>
+              {overallTestStatus.includes("✅") ? (
+                <CheckCircle className="h-4 w-4 text-green-500" />
+              ) : overallTestStatus.includes("❌") ? (
+                <XCircle className="h-4 w-4 text-red-500" />
+              ) : (
+                <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+              )}
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{overallTestStatus}</div>
+              <p className="text-xs text-muted-foreground">Current status of email providers</p>
+            </CardContent>
           </Card>
         </div>
 
-        <h3 className="text-lg font-semibold mb-4">Recent Email Logs</h3>
-        <div className="overflow-x-auto">
+        {/* Provider Configuration Test */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold">Email Provider Configuration Test</h3>
+            <Button onClick={testEmailConfig} disabled={testingConfig} size="sm">
+              {testingConfig ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="mr-2 h-4 w-4" />
+              )}
+              Test Providers
+            </Button>
+          </div>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Time</TableHead>
-                <TableHead>Recipient</TableHead>
-                <TableHead>Subject</TableHead>
-                <TableHead>Status</TableHead>
                 <TableHead>Provider</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Response Time (ms)</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {testResults.length === 0 && testingConfig && (
+                <TableRow>
+                  <TableCell colSpan={3} className="text-center text-muted-foreground">
+                    <Loader2 className="inline mr-2 h-4 w-4 animate-spin" /> Testing...
+                  </TableCell>
+                </TableRow>
+              )}
+              {testResults.length === 0 && !testingConfig && (
+                <TableRow>
+                  <TableCell colSpan={3} className="text-center text-muted-foreground">
+                    Click "Test Providers" to check configuration.
+                  </TableCell>
+                </TableRow>
+              )}
+              {testResults.map((result, index) => (
+                <TableRow key={index}>
+                  <TableCell className="font-medium">{result.name}</TableCell>
+                  <TableCell>
+                    <Badge variant={result.status.includes("✅") ? "default" : "destructive"}>{result.status}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right">{result.responseTime}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+
+        {/* Recent Email Logs */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold">Recent Email Logs</h3>
+            <Button onClick={fetchEmailLogs} disabled={loadingLogs} size="sm">
+              {loadingLogs ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+              Refresh Logs
+            </Button>
+          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Timestamp</TableHead>
+                <TableHead>To</TableHead>
+                <TableHead>Subject</TableHead>
+                <TableHead>Provider</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead>Attempts</TableHead>
                 <TableHead>Error</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {emailLogs.map((log) => (
-                <TableRow key={log.id}>
-                  <TableCell className="whitespace-nowrap text-sm">
-                    {new Date(log.timestamp).toLocaleString()}
+              {loadingLogs && (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center text-muted-foreground">
+                    <Loader2 className="inline mr-2 h-4 w-4 animate-spin" /> Loading logs...
                   </TableCell>
-                  <TableCell className="text-sm">{log.recipient}</TableCell>
-                  <TableCell className="text-sm">{log.subject}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      {getStatusIcon(log.status)}
-                      {getStatusBadge(log.status)}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-sm">{log.provider}</TableCell>
-                  <TableCell className="text-sm">{log.attempts}</TableCell>
-                  <TableCell className="text-sm text-red-500">{log.error || "-"}</TableCell>
                 </TableRow>
-              ))}
+              )}
+              {!loadingLogs && emailLogs.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center text-muted-foreground">
+                    No email logs available.
+                  </TableCell>
+                </TableRow>
+              )}
+              {!loadingLogs &&
+                emailLogs.map((log) => (
+                  <TableRow key={log.id}>
+                    <TableCell>{new Date(log.timestamp).toLocaleString()}</TableCell>
+                    <TableCell>{log.to}</TableCell>
+                    <TableCell>{log.subject}</TableCell>
+                    <TableCell>{log.provider}</TableCell>
+                    <TableCell>
+                      <Badge variant={log.status === "sent" ? "default" : "destructive"}>{log.status}</Badge>
+                    </TableCell>
+                    <TableCell>{log.attempts || 1}</TableCell>
+                    <TableCell className="text-red-500 text-sm">{log.error || "-"}</TableCell>
+                  </TableRow>
+                ))}
             </TableBody>
           </Table>
         </div>

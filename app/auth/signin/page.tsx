@@ -10,12 +10,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Eye, EyeOff, Mail, Lock, AlertCircle } from "lucide-react"
+import { Eye, EyeOff, Mail, Lock } from "lucide-react"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { useToast } from "@/hooks/use-toast"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { getUserVerificationStatusAction } from "@/actions/email" // Import server action
 
 // Mock user database - In production, this would be in your database
 const mockUsers = [
@@ -42,14 +41,13 @@ const mockUsers = [
     password: "password123",
     type: "customer",
     name: "Test Customer",
-    verified: false, // Example unverified user
+    verified: false, // Example unverified user for testing
   },
 ]
 
 export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-  const [rememberMe, setRememberMe] = useState(false)
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -67,66 +65,61 @@ export default function SignInPage() {
 
     try {
       // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1500))
+      await new Promise((resolve) => setTimeout(resolve, 1000))
 
-      // Find user in mock database
       const user = mockUsers.find(
         (u) => u.email.toLowerCase() === formData.email.toLowerCase() && u.password === formData.password,
       )
 
-      if (!user) {
-        throw new Error("Invalid email or password")
-      }
+      if (user) {
+        // Check verification status via server action
+        const verificationStatus = await getUserVerificationStatusAction(user.email)
 
-      if (!user.verified) {
-        toast({
-          title: "Email Not Verified",
-          description: "Please verify your email address before signing in.",
-          variant: "destructive",
-        })
-        router.push(`/auth/verify-email?email=${encodeURIComponent(user.email)}`)
-        return
-      }
+        if (verificationStatus.success && verificationStatus.isVerified) {
+          // Store user session
+          localStorage.setItem(
+            "currentUser",
+            JSON.stringify({
+              id: user.id,
+              email: user.email,
+              type: user.type,
+              name: user.name,
+              businessName: (user as any).businessName,
+            }),
+          )
 
-      // Store user session
-      const sessionData = {
-        id: user.id,
-        email: user.email,
-        type: user.type,
-        name: user.name,
-        businessName: user.businessName,
-        verified: user.verified,
-        signedInAt: new Date().toISOString(),
-      }
+          toast({
+            title: "Sign In Successful! 🎉",
+            description: `Welcome back, ${user.name}!`,
+          })
 
-      localStorage.setItem("currentUser", JSON.stringify(sessionData))
-
-      if (rememberMe) {
-        localStorage.setItem("rememberUser", JSON.stringify({ email: user.email }))
-      }
-
-      toast({
-        title: "Welcome Back! 🎉",
-        description: `Successfully signed in as ${user.name}`,
-      })
-
-      // Redirect based on user type
-      setTimeout(() => {
-        switch (user.type) {
-          case "admin":
+          // Redirect based on user type
+          if (user.type === "admin") {
             router.push("/admin/dashboard")
-            break
-          case "vendor":
+          } else if (user.type === "vendor") {
             router.push("/vendor/dashboard")
-            break
-          default:
+          } else {
             router.push("/account/dashboard")
+          }
+        } else if (verificationStatus.success && !verificationStatus.isVerified) {
+          // User exists but is not verified
+          toast({
+            title: "Account Not Verified",
+            description: "Please verify your email address to sign in.",
+            variant: "destructive",
+          })
+          router.push("/auth/verify-email?email=" + encodeURIComponent(user.email))
+        } else {
+          // User not found or other error from verification status check
+          throw new Error(verificationStatus.error || "Authentication failed. Please check your credentials.")
         }
-      }, 1000)
+      } else {
+        throw new Error("Invalid email or password.")
+      }
     } catch (error: any) {
       toast({
         title: "Sign In Failed",
-        description: error.message || "Invalid credentials. Please try again.",
+        description: error.message || "Something went wrong. Please try again.",
         variant: "destructive",
       })
     } finally {
@@ -141,36 +134,16 @@ export default function SignInPage() {
     })
   }
 
-  const handleForgotPassword = () => {
-    toast({
-      title: "Password Reset",
-      description: "Password reset functionality will be implemented with email verification.",
-    })
-  }
-
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1 flex items-center justify-center py-12 px-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Welcome Back</CardTitle>
-            <CardDescription>Sign in to your KNITTED_GOURMET Nigeria account</CardDescription>
+            <CardTitle className="text-2xl">Sign In</CardTitle>
+            <CardDescription>Access your KNITTED_GOURMET Nigeria account</CardDescription>
           </CardHeader>
           <CardContent>
-            {/* Demo Accounts Alert */}
-            <Alert className="mb-6 border-blue-200 bg-blue-50">
-              <AlertCircle className="h-4 w-4 text-blue-600" />
-              <AlertDescription className="text-blue-800">
-                <strong>Demo Accounts Available:</strong>
-                <div className="mt-2 text-xs space-y-1">
-                  <div>Admin: lateefedidi4@gmail.com / lovers@1203</div>
-                  <div>Vendor: vendor@example.com / password123</div>
-                  <div>Customer: customer@example.com / password123 (unverified)</div>
-                </div>
-              </AlertDescription>
-            </Alert>
-
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
@@ -187,7 +160,6 @@ export default function SignInPage() {
                   />
                 </div>
               </div>
-
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
@@ -212,28 +184,6 @@ export default function SignInPage() {
                   </Button>
                 </div>
               </div>
-
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="remember"
-                    checked={rememberMe}
-                    onCheckedChange={(checked) => setRememberMe(checked as boolean)}
-                  />
-                  <Label htmlFor="remember" className="text-sm">
-                    Remember me
-                  </Label>
-                </div>
-                <Button
-                  type="button"
-                  variant="link"
-                  className="text-sm text-green-600 hover:underline p-0"
-                  onClick={handleForgotPassword}
-                >
-                  Forgot password?
-                </Button>
-              </div>
-
               <Button type="submit" className="w-full bg-green-600 hover:bg-green-700" disabled={isLoading}>
                 {isLoading ? "Signing in..." : "Sign In"}
               </Button>
