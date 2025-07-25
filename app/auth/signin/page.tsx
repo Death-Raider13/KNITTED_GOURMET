@@ -42,7 +42,7 @@ const mockUsers = [
     password: "password123",
     type: "customer",
     name: "Test Customer",
-    verified: true,
+    verified: false, // Example unverified user
   },
 ]
 
@@ -76,6 +76,16 @@ export default function SignInPage() {
 
       if (!user) {
         throw new Error("Invalid email or password")
+      }
+
+      if (!user.verified) {
+        toast({
+          title: "Email Not Verified",
+          description: "Please verify your email address before signing in.",
+          variant: "destructive",
+        })
+        router.push(`/auth/verify-email?email=${encodeURIComponent(user.email)}`)
+        return
       }
 
       // Store user session
@@ -134,7 +144,7 @@ export default function SignInPage() {
   const handleForgotPassword = () => {
     toast({
       title: "Password Reset",
-      description: "Password reset functionality will be implemented.",
+      description: "Password reset functionality will be implemented with email verification.",
     })
   }
 
@@ -156,7 +166,7 @@ export default function SignInPage() {
                 <div className="mt-2 text-xs space-y-1">
                   <div>Admin: lateefedidi4@gmail.com / lovers@1203</div>
                   <div>Vendor: vendor@example.com / password123</div>
-                  <div>Customer: customer@example.com / password123</div>
+                  <div>Customer: customer@example.com / password123 (unverified)</div>
                 </div>
               </AlertDescription>
             </Alert>
