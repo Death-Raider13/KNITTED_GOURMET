@@ -14,7 +14,6 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
 import { CreditCard, Truck, MapPin, Phone, Mail, Lock, CheckCircle } from "lucide-react"
-import { EmailService } from "@/lib/email-service"
 
 interface CartItem {
   id: number
@@ -109,16 +108,19 @@ export default function CheckoutPage() {
       const orderNumber = `ORD-NG-${Date.now()}`
       const trackingNumber = `GIG${Math.random().toString(36).substr(2, 9).toUpperCase()}`
 
-      // Send order confirmation email
-      const emailService = EmailService.getInstance()
-      await emailService.sendEmail(
-        emailService.generateOrderConfirmationEmail(shippingInfo.email, {
-          orderNumber,
-          trackingNumber,
-          items: cartItems,
-          total,
-        }),
-      )
+      // Store order in localStorage (in a real app, this would be sent to your backend)
+      const orderData = {
+        orderNumber,
+        trackingNumber,
+        items: cartItems,
+        total,
+        shippingInfo,
+        paymentMethod,
+        orderDate: new Date().toISOString(),
+        status: "confirmed",
+      }
+
+      localStorage.setItem(`order_${orderNumber}`, JSON.stringify(orderData))
 
       // Redirect to success page
       router.push(`/checkout/success?order=${orderNumber}`)
