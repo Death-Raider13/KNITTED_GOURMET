@@ -151,7 +151,7 @@ export default function SignUpPage() {
         formData.email,
         `${formData.firstName} ${formData.lastName}`,
         accountType,
-        newUser.id,
+        newUser.id, // Pass userId to server action
       )
 
       if (emailResult.success) {

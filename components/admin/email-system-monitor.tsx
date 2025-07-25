@@ -6,8 +6,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Loader2, RefreshCw, Mail, CheckCircle, XCircle } from "lucide-react"
-import { getEmailLogsAction, testEmailConfigurationAction } from "@/actions/email" // Import server actions
+import { getEmailLogsAction, testEmailConfigurationAction, sendTestEmailAction } from "@/actions/email" // Import server actions
 import { useToast } from "@/hooks/use-toast"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
 interface EmailLog {
   id: number
@@ -32,6 +34,8 @@ export function EmailSystemMonitor() {
   const [testResults, setTestResults] = useState<ProviderTestResult[]>([])
   const [testingConfig, setTestingConfig] = useState(false)
   const [overallTestStatus, setOverallTestStatus] = useState<string>("Unknown")
+  const [testEmailRecipient, setTestEmailRecipient] = useState("")
+  const [isSendingTestEmail, setIsSendingTestEmail] = useState(false)
   const { toast } = useToast()
 
   const fetchEmailLogs = async () => {
@@ -77,6 +81,46 @@ export function EmailSystemMonitor() {
       })
     } finally {
       setTestingConfig(false)
+    }
+  }
+
+  const handleSendTestEmail = async () => {
+    if (!testEmailRecipient) {
+      toast({
+        title: "Recipient Required",
+        description: "Please enter an email address to send a test email.",
+        variant: "destructive",
+      })
+      return
+    }
+    setIsSendingTestEmail(true)
+    try {
+      const result = await sendTestEmailAction(
+        testEmailRecipient,
+        "KNITTED_GOURMET Test Email",
+        "This is a test email sent from the KNITTED_GOURMET admin panel to verify email delivery.",
+      )
+      if (result.success) {
+        toast({
+          title: "Test Email Sent!",
+          description: `Test email sent successfully via ${result.provider}. Check your inbox!`,
+        })
+      } else {
+        toast({
+          title: "Test Email Failed",
+          description: result.error || "Failed to send test email. Check server logs for details.",
+          variant: "destructive",
+        })
+      }
+      fetchEmailLogs() // Refresh logs after sending test email
+    } catch (error: any) {
+      toast({
+        title: "Error Sending Test Email",
+        description: error.message || "An unexpected error occurred.",
+        variant: "destructive",
+      })
+    } finally {
+      setIsSendingTestEmail(false)
     }
   }
 
@@ -184,6 +228,33 @@ export function EmailSystemMonitor() {
               ))}
             </TableBody>
           </Table>
+        </div>
+
+        {/* Send Test Email Section */}
+        <div className="space-y-4 p-4 border rounded-lg bg-gray-50">
+          <h3 className="text-lg font-semibold">Send Manual Test Email</h3>
+          <p className="text-sm text-muted-foreground">
+            Use this to send a test email to any address to verify delivery.
+          </p>
+          <div className="space-y-2">
+            <Label htmlFor="test-email-recipient">Recipient Email</Label>
+            <Input
+              id="test-email-recipient"
+              type="email"
+              placeholder="e.g., your-email@example.com"
+              value={testEmailRecipient}
+              onChange={(e) => setTestEmailRecipient(e.target.value)}
+            />
+          </div>
+          <Button onClick={handleSendTestEmail} disabled={isSendingTestEmail} className="w-full">
+            {isSendingTestEmail ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Sending Test Email...
+              </>
+            ) : (
+              "Send Test Email"
+            )}
+          </Button>
         </div>
 
         {/* Recent Email Logs */}

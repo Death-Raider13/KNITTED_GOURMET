@@ -53,12 +53,16 @@ export async function sendVerificationEmailAction(
   accountType: "customer" | "vendor",
   userId: number,
 ) {
+  console.log(`Server Action: sendVerificationEmailAction called for ${email}`)
   try {
     const verificationCode = Math.random().toString(36).substr(2, 6).toUpperCase()
+    console.log(`Server Action: Generated verification code: ${verificationCode}`)
+
     const emailService = EmailService.getInstance()
     const emailContent = emailService.generateVerificationEmail(email, verificationCode, userName)
 
     const emailResult = await emailService.sendEmail(emailContent)
+    console.log("Server Action: Email sending result:", emailResult)
 
     const pendingData: PendingVerificationData = {
       userId,
@@ -72,6 +76,7 @@ export async function sendVerificationEmailAction(
 
     // Store pending verification data (in a real app, this would be a database entry)
     pendingVerifications[email] = pendingData
+    console.log(`Server Action: Pending verification stored for ${email}`)
 
     return {
       success: emailResult.success,
@@ -81,7 +86,7 @@ export async function sendVerificationEmailAction(
       verificationCode: verificationCode, // Send back for client-side storage (for demo purposes)
     }
   } catch (error: any) {
-    console.error("Server Action: Failed to send verification email:", error)
+    console.error("Server Action: Failed to send verification email:", error.message || error)
     return {
       success: false,
       attempts: 0,
@@ -91,9 +96,11 @@ export async function sendVerificationEmailAction(
 }
 
 export async function verifyUserAccountAction(email: string, code: string) {
+  console.log(`Server Action: verifyUserAccountAction called for ${email} with code ${code}`)
   const pendingData = pendingVerifications[email]
 
   if (!pendingData) {
+    console.warn(`Server Action: No pending verification found for ${email}`)
     return { success: false, error: "No pending verification found for this email." }
   }
 
@@ -101,9 +108,11 @@ export async function verifyUserAccountAction(email: string, code: string) {
   const isExpired = Date.now() - pendingData.timestamp > 15 * 60 * 1000 // 15 minutes
 
   if (!isCodeValid) {
+    console.warn(`Server Action: Invalid code for ${email}. Expected ${pendingData.verificationCode}, got ${code}`)
     return { success: false, error: "Invalid verification code." }
   }
   if (isExpired) {
+    console.warn(`Server Action: Code expired for ${email}.`)
     // Clean up expired data
     delete pendingVerifications[email]
     return { success: false, error: "Verification code has expired. Please request a new one." }
@@ -113,6 +122,7 @@ export async function verifyUserAccountAction(email: string, code: string) {
   const userIndex = mockUsers.findIndex((u) => u.email === email)
   if (userIndex !== -1) {
     mockUsers[userIndex].verified = true
+    console.log(`Server Action: User ${email} marked as verified.`)
     // Simulate session creation for the verified user
     const verifiedUser = mockUsers[userIndex]
     const sessionData = {
@@ -128,11 +138,13 @@ export async function verifyUserAccountAction(email: string, code: string) {
     // For this demo, we'll return it to the client to store in localStorage.
     return { success: true, message: "Account verified successfully!", sessionData }
   } else {
+    console.error(`Server Action: User ${email} not found in mockUsers during verification.`)
     return { success: false, error: "User not found." }
   }
 }
 
 export async function getUserVerificationStatusAction(email: string) {
+  console.log(`Server Action: getUserVerificationStatusAction called for ${email}`)
   const user = mockUsers.find((u) => u.email === email)
   if (user) {
     return { success: true, isVerified: user.verified, accountType: user.type }
@@ -142,34 +154,31 @@ export async function getUserVerificationStatusAction(email: string) {
 
 // This action would be used by the admin monitor to fetch logs from a database
 export async function getEmailLogsAction() {
+  console.log("Server Action: getEmailLogsAction called.")
   // In a real application, fetch logs from your database
   // For this demo, we'll return a simplified mock.
+  const recentLogs = Object.values(pendingVerifications)
+    .map((data, index) => ({
+      id: index + 1,
+      to: data.email,
+      subject: "Verification Email",
+      provider: data.emailFailed ? "Failed" : "Unknown", // Cannot determine provider from pending data
+      attempts: 1, // Cannot determine attempts from pending data
+      status: data.emailFailed ? "failed" : "sent", // Assuming 'sent' if not failed
+      error: data.emailFailed ? "Email delivery failed during signup" : undefined,
+      timestamp: new Date(data.timestamp).toISOString(),
+    }))
+    .reverse() // Show most recent first
+
   return {
-    totalSent: 10,
-    totalFailed: 2,
-    recentLogs: [
-      {
-        id: 1,
-        to: "user1@example.com",
-        subject: "Verification",
-        status: "sent",
-        provider: "Resend",
-        timestamp: new Date().toISOString(),
-      },
-      {
-        id: 2,
-        to: "user2@example.com",
-        subject: "Verification",
-        status: "failed",
-        provider: "Brevo",
-        error: "API error",
-        timestamp: new Date().toISOString(),
-      },
-    ],
+    totalSent: recentLogs.filter((log) => log.status === "sent").length,
+    totalFailed: recentLogs.filter((log) => log.status === "failed").length,
+    recentLogs: recentLogs.slice(0, 10), // Limit to 10 for demo
   }
 }
 
 export async function testEmailConfigurationAction() {
+  console.log("Server Action: testEmailConfigurationAction called.")
   const emailService = EmailService.getInstance()
   const testEmail: EmailContent = {
     to: "test@example.com", // This email won't actually be sent, just for provider test
@@ -180,8 +189,8 @@ export async function testEmailConfigurationAction() {
 
   const testResults = []
   // Simulate testing each provider
+  // Note: Directly calling private methods for testing purposes.
   if (emailService["resend"]) {
-    // Access private property for testing
     const startTime = Date.now()
     const success = await emailService["sendViaResend"](testEmail)
     testResults.push({
@@ -210,6 +219,25 @@ export async function testEmailConfigurationAction() {
   }
 
   const overallStatus = testResults.some((r) => r.status.includes("✅")) ? "✅ Ready" : "❌ All providers failed"
-
+  console.log("Server Action: Email configuration test results:", { providers: testResults, overallStatus })
   return { providers: testResults, overallStatus }
+}
+
+export async function sendTestEmailAction(toEmail: string, subject: string, body: string) {
+  console.log(`Server Action: sendTestEmailAction called to ${toEmail} with subject "${subject}"`)
+  try {
+    const emailService = EmailService.getInstance()
+    const emailContent: EmailContent = {
+      to: toEmail,
+      subject: subject,
+      html: `<p>${body}</p>`,
+      text: body,
+    }
+    const emailResult = await emailService.sendEmail(emailContent)
+    console.log("Server Action: Test email sending result:", emailResult)
+    return emailResult
+  } catch (error: any) {
+    console.error("Server Action: Failed to send test email:", error.message || error)
+    return { success: false, attempts: 0, error: error.message || "Failed to send test email." }
+  }
 }

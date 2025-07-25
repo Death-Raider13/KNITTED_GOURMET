@@ -26,22 +26,23 @@ export class EmailService {
 
   private constructor() {
     this.defaultFromEmail = process.env.EMAIL_FROM || "no-reply@example.com"
+    console.log(`EmailService: Initializing with defaultFromEmail: ${this.defaultFromEmail}`)
 
     // Initialize Resend
     if (process.env.RESEND_API_KEY) {
       this.resend = new Resend(process.env.RESEND_API_KEY)
-      console.log("Resend initialized.")
+      console.log("EmailService: Resend initialized.")
     } else {
-      console.warn("RESEND_API_KEY not found. Resend will not be used.")
+      console.warn("EmailService: RESEND_API_KEY not found. Resend will not be used.")
     }
 
     // Initialize Brevo (Sendinblue)
     if (process.env.BREVO_API_KEY) {
       this.brevoApiInstance = new SibApiV3Sdk.TransactionalEmailsApi()
       this.brevoApiInstance.setApiKey(SibApiV3Sdk.TransactionalEmailsApiApiKeys.apiKey, process.env.BREVO_API_KEY)
-      console.log("Brevo initialized.")
+      console.log("EmailService: Brevo initialized.")
     } else {
-      console.warn("BREVO_API_KEY not found. Brevo will not be used.")
+      console.warn("EmailService: BREVO_API_KEY not found. Brevo will not be used.")
     }
 
     // Initialize SMTP (Nodemailer)
@@ -55,13 +56,13 @@ export class EmailService {
           pass: process.env.SMTP_PASS,
         },
       })
-      console.log("SMTP transporter initialized.")
+      console.log("EmailService: SMTP transporter initialized.")
     } else {
-      console.warn("SMTP environment variables not fully configured. SMTP will not be used.")
+      console.warn("EmailService: SMTP environment variables not fully configured. SMTP will not be used.")
     }
 
     if (!this.resend && !this.brevoApiInstance && !this.smtpTransporter) {
-      console.error("No email providers configured. Email sending will fail.")
+      console.error("EmailService: No email providers configured. Email sending will fail.")
     }
   }
 
@@ -72,13 +73,13 @@ export class EmailService {
     return EmailService.instance
   }
 
-  // These methods are made public for testing purposes in the server action,
-  // but are generally considered internal to the service.
   public async sendViaResend(content: EmailContent): Promise<boolean> {
     if (!this.resend) {
+      console.log("Resend: Not initialized.")
       return false
     }
     try {
+      console.log(`Resend: Attempting to send email to ${content.to} with subject "${content.subject}"`)
       const { data, error } = await this.resend.emails.send({
         from: content.from || this.defaultFromEmail,
         to: content.to,
@@ -88,22 +89,24 @@ export class EmailService {
       })
 
       if (error) {
-        console.error("Resend email failed:", error)
+        console.error("Resend: Email failed:", error)
         return false
       }
-      console.log("Resend email sent:", data)
+      console.log("Resend: Email sent successfully:", data)
       return true
-    } catch (err) {
-      console.error("Resend email exception:", err)
+    } catch (err: any) {
+      console.error("Resend: Email exception:", err.message || err)
       return false
     }
   }
 
   public async sendViaBrevo(content: EmailContent): Promise<boolean> {
     if (!this.brevoApiInstance) {
+      console.log("Brevo: Not initialized.")
       return false
     }
     try {
+      console.log(`Brevo: Attempting to send email to ${content.to} with subject "${content.subject}"`)
       const sendSmtpEmail = new SibApiV3Sdk.SendSmtpEmail()
       sendSmtpEmail.sender = { email: content.from || this.defaultFromEmail }
       sendSmtpEmail.to = [{ email: content.to }]
@@ -112,19 +115,21 @@ export class EmailService {
       sendSmtpEmail.textContent = content.text
 
       const response = await this.brevoApiInstance.sendTransacEmail(sendSmtpEmail)
-      console.log("Brevo email sent:", response.body)
+      console.log("Brevo: Email sent successfully:", response.body)
       return true
-    } catch (err) {
-      console.error("Brevo email exception:", err)
+    } catch (err: any) {
+      console.error("Brevo: Email exception:", err.message || err)
       return false
     }
   }
 
   public async sendViaSMTP(content: EmailContent): Promise<boolean> {
     if (!this.smtpTransporter) {
+      console.log("SMTP: Not initialized.")
       return false
     }
     try {
+      console.log(`SMTP: Attempting to send email to ${content.to} with subject "${content.subject}"`)
       const info = await this.smtpTransporter.sendMail({
         from: content.from || this.defaultFromEmail,
         to: content.to,
@@ -132,10 +137,10 @@ export class EmailService {
         html: content.html,
         text: content.text,
       })
-      console.log("SMTP email sent:", info.messageId)
+      console.log("SMTP: Email sent successfully:", info.messageId)
       return true
-    } catch (err) {
-      console.error("SMTP email exception:", err)
+    } catch (err: any) {
+      console.error("SMTP: Email exception:", err.message || err)
       return false
     }
   }
@@ -144,9 +149,12 @@ export class EmailService {
     let attempts = 0
     let lastError: string | undefined
 
+    console.log(`EmailService: Starting email send attempt for ${content.to}`)
+
     // Try Resend first
     if (this.resend) {
       attempts++
+      console.log(`EmailService: Attempt ${attempts} via Resend.`)
       const success = await this.sendViaResend(content)
       if (success) return { success: true, provider: "Resend", attempts }
       lastError = "Resend failed"
@@ -155,6 +163,7 @@ export class EmailService {
     // Try Brevo second
     if (this.brevoApiInstance) {
       attempts++
+      console.log(`EmailService: Attempt ${attempts} via Brevo.`)
       const success = await this.sendViaBrevo(content)
       if (success) return { success: true, provider: "Brevo", attempts }
       lastError = "Brevo failed"
@@ -163,16 +172,17 @@ export class EmailService {
     // Try SMTP last
     if (this.smtpTransporter) {
       attempts++
+      console.log(`EmailService: Attempt ${attempts} via SMTP.`)
       const success = await this.sendViaSMTP(content)
       if (success) return { success: true, provider: "SMTP", attempts }
       lastError = "SMTP failed"
     }
 
+    console.error(`EmailService: All email providers failed for ${content.to}. Last error: ${lastError}`)
     return { success: false, attempts, error: lastError || "No email providers configured or all failed." }
   }
 
   public generateVerificationEmail(toEmail: string, verificationCode: string, userName: string): EmailContent {
-    // NEXT_PUBLIC_BASE_URL must be set in Vercel environment variables
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"
     const verificationLink = `${baseUrl}/auth/verify-email?email=${encodeURIComponent(toEmail)}&code=${verificationCode}`
 

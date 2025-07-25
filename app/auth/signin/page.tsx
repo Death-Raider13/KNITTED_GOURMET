@@ -64,57 +64,66 @@ export default function SignInPage() {
     setIsLoading(true)
 
     try {
+      if (!formData.email.trim() || !formData.password.trim()) {
+        throw new Error("Email and password are required")
+      }
+
       // Simulate API call delay
       await new Promise((resolve) => setTimeout(resolve, 1000))
 
-      const user = mockUsers.find(
-        (u) => u.email.toLowerCase() === formData.email.toLowerCase() && u.password === formData.password,
+      const user = mockUsers.find((u) => u.email.toLowerCase() === formData.email.toLowerCase())
+
+      if (!user || user.password !== formData.password) {
+        throw new Error("Invalid email or password")
+      }
+
+      // Check verification status via Server Action
+      const verificationStatus = await getUserVerificationStatusAction(user.email)
+
+      if (!verificationStatus.success) {
+        throw new Error(verificationStatus.error || "Could not retrieve verification status.")
+      }
+
+      if (!verificationStatus.isVerified) {
+        toast({
+          title: "Account Not Verified",
+          description: "Please verify your email address to sign in.",
+          variant: "destructive",
+        })
+        router.push("/auth/verify-email?email=" + encodeURIComponent(user.email))
+        return
+      }
+
+      // Store user session
+      localStorage.setItem(
+        "currentUser",
+        JSON.stringify({
+          id: user.id,
+          email: user.email,
+          type: user.type,
+          name: user.name,
+          businessName: (user as any).businessName,
+          verified: user.verified,
+        }),
       )
 
-      if (user) {
-        // Check verification status via server action
-        const verificationStatus = await getUserVerificationStatusAction(user.email)
+      toast({
+        title: "Sign In Successful! 👋",
+        description: `Welcome back, ${user.name}!`,
+      })
 
-        if (verificationStatus.success && verificationStatus.isVerified) {
-          // Store user session
-          localStorage.setItem(
-            "currentUser",
-            JSON.stringify({
-              id: user.id,
-              email: user.email,
-              type: user.type,
-              name: user.name,
-              businessName: (user as any).businessName,
-            }),
-          )
-
-          toast({
-            title: "Sign In Successful! 🎉",
-            description: `Welcome back, ${user.name}!`,
-          })
-
-          // Redirect based on user type
-          if (user.type === "admin") {
-            router.push("/admin/dashboard")
-          } else if (user.type === "vendor") {
-            router.push("/vendor/dashboard")
-          } else {
-            router.push("/account/dashboard")
-          }
-        } else if (verificationStatus.success && !verificationStatus.isVerified) {
-          // User exists but is not verified
-          toast({
-            title: "Account Not Verified",
-            description: "Please verify your email address to sign in.",
-            variant: "destructive",
-          })
-          router.push("/auth/verify-email?email=" + encodeURIComponent(user.email))
-        } else {
-          // User not found or other error from verification status check
-          throw new Error(verificationStatus.error || "Authentication failed. Please check your credentials.")
-        }
-      } else {
-        throw new Error("Invalid email or password.")
+      // Redirect based on user type
+      switch (user.type) {
+        case "admin":
+          router.push("/admin/dashboard")
+          break
+        case "vendor":
+          router.push("/vendor/dashboard")
+          break
+        case "customer":
+        default:
+          router.push("/account/dashboard")
+          break
       }
     } catch (error: any) {
       toast({
@@ -130,7 +139,7 @@ export default function SignInPage() {
   const handleSocialSignIn = async (provider: string) => {
     toast({
       title: "Social Sign In",
-      description: `${provider} sign in will be implemented with OAuth integration.`,
+      description: `${provider} sign-in will be implemented with OAuth integration.`,
     })
   }
 
