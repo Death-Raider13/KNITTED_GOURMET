@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Search, ShoppingCart, User, Menu, Heart } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -20,13 +20,29 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 export function Header() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
+  const [currentUser, setCurrentUser] = useState<any>(null)
   const cartItemCount = 2 // This would come from your cart state
+
+  useEffect(() => {
+    // Check for current user in localStorage
+    const user = localStorage.getItem("currentUser")
+    if (user) {
+      setCurrentUser(JSON.parse(user))
+    }
+  }, [])
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchQuery.trim()) {
       window.location.href = `/search?q=${encodeURIComponent(searchQuery.trim())}`
     }
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem("currentUser")
+    localStorage.removeItem("rememberUser")
+    setCurrentUser(null)
+    window.location.href = "/"
   }
 
   return (
@@ -125,23 +141,44 @@ export function Header() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuItem asChild>
-                  <Link href="/auth/signin">Sign In</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/auth/signup">Sign Up</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/account">My Account</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/orders">My Orders</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/vendor/signup">Become a Vendor</Link>
-                </DropdownMenuItem>
+                {currentUser ? (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link
+                        href={
+                          currentUser.type === "admin"
+                            ? "/admin/dashboard"
+                            : currentUser.type === "vendor"
+                              ? "/vendor/dashboard"
+                              : "/account/dashboard"
+                        }
+                      >
+                        Dashboard
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/account">My Account</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/orders">My Orders</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout}>Sign Out</DropdownMenuItem>
+                  </>
+                ) : (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href="/auth/signin">Sign In</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/auth/signup">Sign Up</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href="/vendor/signup">Become a Vendor</Link>
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -176,12 +213,38 @@ export function Header() {
                     Contact
                   </Link>
                   <div className="border-t pt-4">
-                    <Link href="/auth/signin" className="text-lg font-medium block mb-2">
-                      Sign In
-                    </Link>
-                    <Link href="/auth/signup" className="text-lg font-medium">
-                      Sign Up
-                    </Link>
+                    {currentUser ? (
+                      <>
+                        <Link
+                          href={
+                            currentUser.type === "admin"
+                              ? "/admin/dashboard"
+                              : currentUser.type === "vendor"
+                                ? "/vendor/dashboard"
+                                : "/account/dashboard"
+                          }
+                          className="text-lg font-medium block mb-2"
+                        >
+                          Dashboard
+                        </Link>
+                        <Button
+                          onClick={handleLogout}
+                          variant="ghost"
+                          className="text-lg font-medium w-full justify-start p-0"
+                        >
+                          Sign Out
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Link href="/auth/signin" className="text-lg font-medium block mb-2">
+                          Sign In
+                        </Link>
+                        <Link href="/auth/signup" className="text-lg font-medium">
+                          Sign Up
+                        </Link>
+                      </>
+                    )}
                   </div>
                 </div>
               </SheetContent>

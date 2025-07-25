@@ -78,16 +78,6 @@ export default function SignInPage() {
         throw new Error("Invalid email or password")
       }
 
-      if (!user.verified) {
-        toast({
-          title: "Email Not Verified",
-          description: "Please verify your email address before signing in.",
-          variant: "destructive",
-        })
-        router.push(`/auth/verify-email?email=${encodeURIComponent(user.email)}`)
-        return
-      }
-
       // Store user session
       const sessionData = {
         id: user.id,
@@ -144,7 +134,7 @@ export default function SignInPage() {
   const handleForgotPassword = () => {
     toast({
       title: "Password Reset",
-      description: "Password reset functionality will be implemented with email verification.",
+      description: "Password reset functionality will be implemented.",
     })
   }
 

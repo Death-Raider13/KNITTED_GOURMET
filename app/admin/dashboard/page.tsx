@@ -20,7 +20,6 @@ import {
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { useToast } from "@/hooks/use-toast"
-import { EmailSystemMonitor } from "@/components/admin/email-system-monitor"
 
 export default function AdminDashboard() {
   const [currentUser, setCurrentUser] = useState<any>(null)
@@ -158,12 +157,11 @@ export default function AdminDashboard() {
 
           {/* Main Content Tabs */}
           <Tabs defaultValue="overview" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="users">Users</TabsTrigger>
               <TabsTrigger value="vendors">Vendors</TabsTrigger>
               <TabsTrigger value="orders">Orders</TabsTrigger>
-              <TabsTrigger value="email">Email System</TabsTrigger>
             </TabsList>
 
             {/* Overview Tab */}
@@ -299,11 +297,6 @@ export default function AdminDashboard() {
                   </div>
                 </CardContent>
               </Card>
-            </TabsContent>
-
-            {/* Email System Tab */}
-            <TabsContent value="email" className="space-y-6">
-              <EmailSystemMonitor />
             </TabsContent>
           </Tabs>
         </div>

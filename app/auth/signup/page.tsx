@@ -11,12 +11,10 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Eye, EyeOff, Mail, Lock, User, Phone, AlertCircle, CheckCircle } from "lucide-react"
+import { Eye, EyeOff, Mail, Lock, User, Phone } from "lucide-react"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { useToast } from "@/hooks/use-toast"
-import { EmailService } from "@/lib/email-service"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 
 // Mock user database - In production, this would be in your database
 const mockUsers = [
@@ -26,6 +24,7 @@ const mockUsers = [
     password: "lovers@1203",
     type: "admin",
     name: "Admin User",
+    verified: true,
   },
   {
     id: 2,
@@ -34,6 +33,7 @@ const mockUsers = [
     type: "vendor",
     name: "Test Vendor",
     businessName: "Test Business",
+    verified: true,
   },
   {
     id: 3,
@@ -41,6 +41,7 @@ const mockUsers = [
     password: "password123",
     type: "customer",
     name: "Test Customer",
+    verified: true,
   },
 ]
 
@@ -48,18 +49,6 @@ export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-  const [emailStatus, setEmailStatus] = useState<{
-    sending: boolean
-    sent: boolean
-    failed: boolean
-    provider?: string
-    attempts?: number
-    error?: string
-  }>({
-    sending: false,
-    sent: false,
-    failed: false,
-  })
   const [accountType, setAccountType] = useState<"customer" | "vendor">("customer")
   const [formData, setFormData] = useState({
     firstName: "",
@@ -114,7 +103,6 @@ export default function SignUpPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
-    setEmailStatus({ sending: false, sent: false, failed: false })
 
     try {
       // Validate form
@@ -132,106 +120,40 @@ export default function SignUpPage() {
         name: `${formData.firstName} ${formData.lastName}`,
         businessName: accountType === "vendor" ? formData.businessName : undefined,
         phone: formData.phone,
-        verified: false,
+        verified: true, // Auto-verify since we removed email verification
         createdAt: new Date().toISOString(),
       }
 
       // Add to mock database
       mockUsers.push(newUser)
 
-      // Generate verification code
-      const verificationCode = Math.random().toString(36).substr(2, 6).toUpperCase()
-
-      // Send verification email with enhanced service
-      setEmailStatus({ sending: true, sent: false, failed: false })
-
-      const emailService = EmailService.getInstance()
-      const emailResult = await emailService.sendEmail(
-        emailService.generateVerificationEmail(
-          formData.email,
-          verificationCode,
-          `${formData.firstName} ${formData.lastName}`,
-        ),
-      )
-
-      if (emailResult.success) {
-        setEmailStatus({
-          sending: false,
-          sent: true,
-          failed: false,
-          provider: emailResult.provider,
-          attempts: emailResult.attempts,
-        })
-
-        // Store temporary user data for verification
-        localStorage.setItem(
-          "pendingVerification",
-          JSON.stringify({
-            userId: newUser.id,
-            email: formData.email,
-            verificationCode: verificationCode,
-            accountType: accountType,
-            userName: `${formData.firstName} ${formData.lastName}`,
-            timestamp: Date.now(),
-          }),
-        )
-
-        toast({
-          title: "Account Created Successfully! 🎉",
-          description: `Verification email sent via ${emailResult.provider}. Check your inbox!`,
-        })
-
-        // Redirect based on account type
-        if (accountType === "vendor") {
-          // Store user session for vendor onboarding
-          localStorage.setItem(
-            "currentUser",
-            JSON.stringify({
-              id: newUser.id,
-              email: newUser.email,
-              type: newUser.type,
-              name: newUser.name,
-              businessName: newUser.businessName,
-            }),
-          )
-          router.push("/vendor/onboarding?step=verification")
-        } else {
-          router.push("/auth/verify-email?email=" + encodeURIComponent(formData.email))
-        }
-      } else {
-        setEmailStatus({
-          sending: false,
-          sent: false,
-          failed: true,
-          attempts: emailResult.attempts,
-          error: emailResult.error,
-        })
-
-        // Still allow user to proceed with manual verification
-        localStorage.setItem(
-          "pendingVerification",
-          JSON.stringify({
-            userId: newUser.id,
-            email: formData.email,
-            verificationCode: verificationCode,
-            accountType: accountType,
-            userName: `${formData.firstName} ${formData.lastName}`,
-            timestamp: Date.now(),
-            emailFailed: true,
-          }),
-        )
-
-        toast({
-          title: "Account Created - Email Issue",
-          description: "Account created but email delivery failed. You can still verify manually.",
-          variant: "destructive",
-        })
-
-        // Still redirect to verification page
-        router.push("/auth/verify-email?email=" + encodeURIComponent(formData.email) + "&email_failed=true")
+      // Store user session immediately
+      const sessionData = {
+        id: newUser.id,
+        email: newUser.email,
+        type: newUser.type,
+        name: newUser.name,
+        businessName: newUser.businessName,
+        verified: true,
+        signedUpAt: new Date().toISOString(),
       }
+
+      localStorage.setItem("currentUser", JSON.stringify(sessionData))
+
+      toast({
+        title: "Account Created Successfully! 🎉",
+        description: "Welcome to KNITTED_GOURMET Nigeria! Redirecting to your dashboard...",
+      })
+
+      // Redirect based on account type
+      setTimeout(() => {
+        if (accountType === "vendor") {
+          router.push("/vendor/dashboard")
+        } else {
+          router.push("/account/dashboard")
+        }
+      }, 2000)
     } catch (error: any) {
-      setEmailStatus({ sending: false, sent: false, failed: false })
       toast({
         title: "Registration Failed",
         description: error.message || "Something went wrong. Please try again.",
@@ -259,35 +181,6 @@ export default function SignUpPage() {
             <CardDescription>Join KNITTED_GOURMET Nigeria and start your journey</CardDescription>
           </CardHeader>
           <CardContent>
-            {/* Email Status Alerts */}
-            {emailStatus.sending && (
-              <Alert className="mb-4">
-                <Mail className="h-4 w-4 animate-pulse" />
-                <AlertDescription>Sending verification email... This may take a moment.</AlertDescription>
-              </Alert>
-            )}
-
-            {emailStatus.sent && (
-              <Alert className="mb-4 border-green-200 bg-green-50">
-                <CheckCircle className="h-4 w-4 text-green-600" />
-                <AlertDescription className="text-green-800">
-                  ✅ Verification email sent successfully via {emailStatus.provider}!
-                  {emailStatus.attempts && emailStatus.attempts > 1 && ` (${emailStatus.attempts} attempts)`}
-                </AlertDescription>
-              </Alert>
-            )}
-
-            {emailStatus.failed && (
-              <Alert className="mb-4 border-red-200 bg-red-50">
-                <AlertCircle className="h-4 w-4 text-red-600" />
-                <AlertDescription className="text-red-800">
-                  ⚠️ Email delivery failed after {emailStatus.attempts} attempts. You can still verify your account
-                  manually.
-                  {emailStatus.error && <div className="text-xs mt-1">Error: {emailStatus.error}</div>}
-                </AlertDescription>
-              </Alert>
-            )}
-
             <div className="grid grid-cols-2 gap-4 mb-6">
               <Button
                 type="button"
@@ -460,16 +353,8 @@ export default function SignUpPage() {
                 </Label>
               </div>
 
-              <Button
-                type="submit"
-                className="w-full bg-green-600 hover:bg-green-700"
-                disabled={isLoading || emailStatus.sending}
-              >
-                {isLoading
-                  ? "Creating account..."
-                  : emailStatus.sending
-                    ? "Sending verification email..."
-                    : `Create ${accountType} Account`}
+              <Button type="submit" className="w-full bg-green-600 hover:bg-green-700" disabled={isLoading}>
+                {isLoading ? "Creating account..." : `Create ${accountType} Account`}
               </Button>
             </form>
 
