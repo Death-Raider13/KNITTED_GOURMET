@@ -1,130 +1,102 @@
+"use client"
+
 import Link from "next/link"
-import { Facebook, Twitter, Instagram, Mail, Phone, MapPin } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { useToast } from "@/hooks/use-toast"
+import { useEffect, useActionState } from "react" // Import useActionState
+import { subscribeToNewsletter } from "@/actions/newsletter"
 
 export function Footer() {
+  const { toast } = useToast()
+  const [newsletterState, newsletterAction] = useActionState(subscribeToNewsletter, null)
+
+  useEffect(() => {
+    if (newsletterState) {
+      if (newsletterState.success) {
+        toast({
+          title: "Subscription Successful!",
+          description: newsletterState.message,
+        })
+      } else {
+        toast({
+          title: "Subscription Failed",
+          description: newsletterState.message,
+          variant: "destructive",
+        })
+      }
+    }
+  }, [newsletterState, toast])
+
   return (
-    <footer className="bg-muted/50 border-t">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Company Info */}
-          <div className="space-y-4">
-            <div className="flex items-center space-x-2">
-              <div className="h-8 w-8 rounded-full bg-gradient-to-r from-green-600 to-red-600" />
-              <span className="text-xl font-bold">KNITTED_GOURMET</span>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Nigeria's premier destination for confectioneries, handcrafted bags, clothing, and unique accessories from
-              talented Nigerian vendors.
-            </p>
-            <div className="flex space-x-2">
-              <Button variant="ghost" size="icon">
-                <Facebook className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon">
-                <Twitter className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon">
-                <Instagram className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
-          {/* Quick Links */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Quick Links</h3>
-            <div className="space-y-2">
-              <Link href="/about" className="block text-sm text-muted-foreground hover:text-primary">
-                About Us
-              </Link>
-              <Link href="/contact" className="block text-sm text-muted-foreground hover:text-primary">
-                Contact
-              </Link>
-              <Link href="/shipping" className="block text-sm text-muted-foreground hover:text-primary">
-                Shipping Info
-              </Link>
-              <Link href="/returns" className="block text-sm text-muted-foreground hover:text-primary">
-                Returns & Exchanges
-              </Link>
-              <Link href="/faq" className="block text-sm text-muted-foreground hover:text-primary">
-                FAQ
-              </Link>
-            </div>
-          </div>
-
-          {/* Categories */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Categories</h3>
-            <div className="space-y-2">
-              <Link
-                href="/categories/nigerian-confectioneries"
-                className="block text-sm text-muted-foreground hover:text-primary"
-              >
-                Nigerian Confectioneries
-              </Link>
-              <Link
-                href="/categories/crocheted-bags-purses"
-                className="block text-sm text-muted-foreground hover:text-primary"
-              >
-                Bags & Purses
-              </Link>
-              <Link
-                href="/categories/nigerian-clothing"
-                className="block text-sm text-muted-foreground hover:text-primary"
-              >
-                Nigerian Clothing
-              </Link>
-              <Link
-                href="/categories/nigerian-accessories"
-                className="block text-sm text-muted-foreground hover:text-primary"
-              >
-                Accessories
-              </Link>
-            </div>
-          </div>
-
-          {/* Newsletter */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Stay Updated</h3>
-            <p className="text-sm text-muted-foreground">
-              Subscribe to our newsletter for the latest Nigerian products and offers.
-            </p>
-            <div className="flex space-x-2">
-              <Input placeholder="Enter your email" className="flex-1" />
-              <Button>Subscribe</Button>
-            </div>
-            <div className="space-y-2 text-sm text-muted-foreground">
-              <div className="flex items-center space-x-2">
-                <Mail className="h-4 w-4" />
-                <span>support@knittedgourmet.ng</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Phone className="h-4 w-4" />
-                <span>+234 800 KNITTED</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <MapPin className="h-4 w-4" />
-                <span>Lagos, Nigeria</span>
-              </div>
-            </div>
-          </div>
+    <footer className="bg-gray-100 py-12 md:py-16">
+      <div className="container mx-auto grid grid-cols-1 gap-8 px-4 md:grid-cols-4 md:gap-12">
+        <div className="space-y-4">
+          <Link className="flex items-center gap-2" href="/">
+            <img src="/knitted-gourmet-logo.png" alt="KNITTED_GOURMET Logo" className="h-10 w-auto" />
+            <span className="sr-only">KNITTED_GOURMET</span>
+          </Link>
+          <p className="text-sm text-gray-500">
+            Your destination for authentic Nigerian confectioneries, exquisite crocheted bags, stylish clothing, and
+            unique accessories.
+          </p>
         </div>
-
-        <div className="border-t mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-sm text-muted-foreground">© 2024 KNITTED_GOURMET Nigeria. All rights reserved.</p>
-          <div className="flex space-x-4 mt-4 md:mt-0">
-            <Link href="/privacy" className="text-sm text-muted-foreground hover:text-primary">
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold">Quick Links</h3>
+          <nav className="space-y-2">
+            <Link className="text-sm hover:underline" href="/shop">
+              Shop Now
+            </Link>
+            <Link className="text-sm hover:underline" href="/about">
+              About Us
+            </Link>
+            <Link className="text-sm hover:underline" href="/contact">
+              Contact
+            </Link>
+            <Link className="text-sm hover:underline" href="/faq">
+              FAQ
+            </Link>
+            <Link className="text-sm hover:underline" href="/returns">
+              Returns & Exchange
+            </Link>
+            <Link className="text-sm hover:underline" href="/shipping">
+              Shipping Information
+            </Link>
+            <Link className="text-sm hover:underline" href="/orders">
+              My Orders
+            </Link>
+          </nav>
+        </div>
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold">Legal</h3>
+          <nav className="space-y-2">
+            <Link className="text-sm hover:underline" href="/privacy">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="text-sm text-muted-foreground hover:text-primary">
+            <Link className="text-sm hover:underline" href="/terms">
               Terms of Service
             </Link>
-            <Link href="/admin" className="text-sm text-muted-foreground hover:text-primary">
-              Admin
+            <Link className="text-sm hover:underline" href="/terms/user">
+              User Terms
             </Link>
-          </div>
+            <Link className="text-sm hover:underline" href="/terms/vendor">
+              Vendor Terms
+            </Link>
+          </nav>
         </div>
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold">Newsletter</h3>
+          <p className="text-sm text-gray-500">Subscribe to our newsletter for updates and special offers.</p>
+          <form action={newsletterAction} className="flex gap-2">
+            <Input className="max-w-lg flex-1" placeholder="Enter your email" type="email" name="email" required />
+            <Button type="submit" disabled={newsletterState?.pending}>
+              {newsletterState?.pending ? "Subscribing..." : "Subscribe"}
+            </Button>
+          </form>
+        </div>
+      </div>
+      <div className="mt-8 border-t border-gray-200 pt-8 text-center text-sm text-gray-500">
+        © 2025 KNITTED_GOURMET. All rights reserved.
       </div>
     </footer>
   )

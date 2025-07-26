@@ -1,229 +1,86 @@
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
-import { Card, CardContent } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { Button } from "@/components/ui/button"
-import { ArrowLeft, Package, Clock, RefreshCw, CheckCircle } from "lucide-react"
-import Link from "next/link"
-
-export default function ReturnsPage() {
+export default function ReturnsExchangePage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 py-12 px-4">
-        <div className="container mx-auto max-w-4xl">
-          <div className="mb-8">
-            <Button variant="ghost" className="mb-4" asChild>
-              <Link href="/">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back to Home
-              </Link>
-            </Button>
-            <h1 className="text-4xl font-bold mb-4 text-green-600">Returns & Exchanges</h1>
-            <p className="text-lg text-muted-foreground">
-              Easy returns and exchanges for your KNITTED_GOURMET Nigeria purchases
-            </p>
-          </div>
+    <div className="container mx-auto px-4 py-8 md:px-6 lg:py-12">
+      <div className="mb-8 text-center">
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Returns & Exchange Policy</h1>
+        <p className="mt-4 text-lg text-gray-600">Understanding our policy for returns, refunds, and exchanges.</p>
+      </div>
 
-          <Card className="border-green-100">
-            <CardContent className="p-8 space-y-8">
-              <section>
-                <h2 className="text-2xl font-bold mb-4 text-green-600">Return Policy</h2>
-                <p className="text-muted-foreground mb-4">
-                  We want you to be completely satisfied with your purchase from KNITTED_GOURMET Nigeria. If you're not
-                  happy with your order, we offer a simple return process.
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="text-center p-4 border rounded-lg border-green-100">
-                    <Clock className="h-8 w-8 text-green-600 mx-auto mb-3" />
-                    <h3 className="font-semibold mb-2">7-Day Return Window</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Return items within 7 days of delivery for a full refund
-                    </p>
-                  </div>
-                  <div className="text-center p-4 border rounded-lg border-green-100">
-                    <Package className="h-8 w-8 text-green-600 mx-auto mb-3" />
-                    <h3 className="font-semibold mb-2">Original Condition</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Items must be unused and in original packaging
-                    </p>
-                  </div>
-                  <div className="text-center p-4 border rounded-lg border-green-100">
-                    <RefreshCw className="h-8 w-8 text-green-600 mx-auto mb-3" />
-                    <h3 className="font-semibold mb-2">Free Returns</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Free return shipping for defective or incorrect items
-                    </p>
-                  </div>
-                </div>
-              </section>
+      <div className="prose max-w-3xl mx-auto">
+        <h2>1. Eligibility for Returns & Exchanges</h2>
+        <p>
+          Items are eligible for return or exchange within <strong>7 days</strong> of delivery. To be eligible, items
+          must be unused, in their original packaging, and in the same condition that you received them.
+        </p>
+        <p>
+          <strong>Non-returnable items:</strong>
+          <ul>
+            <li>Perishable goods (e.g., certain confectioneries)</li>
+            <li>Custom or personalized orders</li>
+            <li>Gift cards</li>
+            <li>Downloadable software products</li>
+            <li>Health and personal care items (e.g., certain accessories if opened)</li>
+          </ul>
+        </p>
 
-              <Separator />
+        <h2>2. Return Process</h2>
+        <ol>
+          <li>
+            <strong>Contact Us:</strong> To initiate a return, please contact our customer service team at{" "}
+            <a href="mailto:support@knittedgourmet.com">support@knittedgourmet.com</a> within the eligible return
+            period. Provide your order number and reason for return.
+          </li>
+          <li>
+            <strong>Approval:</strong> Our team will review your request and provide instructions for returning the item
+            if approved.
+          </li>
+          <li>
+            <strong>Shipping:</strong> You will be responsible for paying for your own shipping costs for returning your
+            item. Shipping costs are non-refundable. If you receive a refund, the cost of return shipping will be
+            deducted from your refund.
+          </li>
+          <li>
+            <strong>Inspection:</strong> Once your return is received and inspected, we will send you an email to notify
+            you that we have received your returned item. We will also notify you of the approval or rejection of your
+            refund/exchange.
+          </li>
+        </ol>
 
-              <section>
-                <h2 className="text-2xl font-bold mb-4 text-green-600">How to Return an Item</h2>
-                <div className="space-y-4">
-                  <div className="flex items-start space-x-4">
-                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-bold text-green-600">1</span>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold mb-1">Contact the Vendor</h3>
-                      <p className="text-sm text-muted-foreground">
-                        Reach out to the vendor directly through their store page or contact our customer service team.
-                      </p>
-                    </div>
-                  </div>
+        <h2>3. Refunds</h2>
+        <p>
+          If your return is approved, your refund will be processed, and a credit will automatically be applied to your
+          original method of payment, within a certain amount of days.
+        </p>
+        <p>
+          <strong>Late or missing refunds:</strong> If you haven’t received a refund yet, first check your bank account
+          again. Then contact your credit card company, it may take some time before your refund is officially posted.
+          Next contact your bank. There is often some processing time before a refund is posted. If you’ve done all of
+          this and you still have not received your refund yet, please contact us at{" "}
+          <a href="mailto:support@knittedgourmet.com">support@knittedgourmet.com</a>.
+        </p>
 
-                  <div className="flex items-start space-x-4">
-                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-bold text-green-600">2</span>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold mb-1">Get Return Authorization</h3>
-                      <p className="text-sm text-muted-foreground">
-                        Receive a return authorization number and return shipping label if applicable.
-                      </p>
-                    </div>
-                  </div>
+        <h2>4. Exchanges</h2>
+        <p>
+          We only replace items if they are defective or damaged. If you need to exchange it for the same item, send us
+          an email at <a href="mailto:support@knittedgourmet.com">support@knittedgourmet.com</a> and we will guide you
+          through the process.
+        </p>
 
-                  <div className="flex items-start space-x-4">
-                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-bold text-green-600">3</span>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold mb-1">Package and Ship</h3>
-                      <p className="text-sm text-muted-foreground">
-                        Securely package the item with all original materials and ship using the provided label.
-                      </p>
-                    </div>
-                  </div>
+        <h2>5. Damaged or Defective Items</h2>
+        <p>
+          If you receive a damaged or defective item, please contact us immediately with photos of the damage. We will
+          work with you to arrange a replacement or refund.
+        </p>
 
-                  <div className="flex items-start space-x-4">
-                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-bold text-green-600">4</span>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold mb-1">Receive Refund</h3>
-                      <p className="text-sm text-muted-foreground">
-                        Once we receive and inspect your return, your refund will be processed within 5-7 business days.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              <Separator />
-
-              <section>
-                <h2 className="text-2xl font-bold mb-4 text-green-600">Return Conditions</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <h3 className="text-lg font-semibold mb-3 text-green-600">Returnable Items</h3>
-                    <ul className="space-y-2 text-sm text-muted-foreground">
-                      <li className="flex items-center">
-                        <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
-                        Defective or damaged products
-                      </li>
-                      <li className="flex items-center">
-                        <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
-                        Items significantly different from description
-                      </li>
-                      <li className="flex items-center">
-                        <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
-                        Wrong item sent
-                      </li>
-                      <li className="flex items-center">
-                        <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
-                        Unused items in original packaging
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div>
-                    <h3 className="text-lg font-semibold mb-3 text-red-600">Non-Returnable Items</h3>
-                    <ul className="space-y-2 text-sm text-muted-foreground">
-                      <li className="flex items-center">
-                        <span className="h-4 w-4 text-red-600 mr-2">×</span>
-                        Perishable food items (confectioneries with short shelf life)
-                      </li>
-                      <li className="flex items-center">
-                        <span className="h-4 w-4 text-red-600 mr-2">×</span>
-                        Personalized or custom-made items
-                      </li>
-                      <li className="flex items-center">
-                        <span className="h-4 w-4 text-red-600 mr-2">×</span>
-                        Items damaged by misuse
-                      </li>
-                      <li className="flex items-center">
-                        <span className="h-4 w-4 text-red-600 mr-2">×</span>
-                        Items returned after 7 days
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </section>
-
-              <Separator />
-
-              <section>
-                <h2 className="text-2xl font-bold mb-4 text-green-600">Refund Information</h2>
-                <div className="space-y-4">
-                  <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-                    <h3 className="font-semibold text-green-800 mb-2">Refund Timeline</h3>
-                    <p className="text-sm text-green-700">
-                      Refunds are processed within 5-7 business days after we receive your returned item. You'll receive
-                      an email confirmation once the refund is initiated.
-                    </p>
-                  </div>
-
-                  <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                    <h3 className="font-semibold text-blue-800 mb-2">Refund Method</h3>
-                    <p className="text-sm text-blue-700">
-                      Refunds are credited back to your original payment method. Bank transfers may take 3-5 additional
-                      business days to reflect in your account.
-                    </p>
-                  </div>
-
-                  <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
-                    <h3 className="font-semibold text-yellow-800 mb-2">Shipping Costs</h3>
-                    <p className="text-sm text-yellow-700">
-                      Original shipping costs are non-refundable unless the item was defective or incorrectly sent.
-                      Return shipping is free for defective items.
-                    </p>
-                  </div>
-                </div>
-              </section>
-
-              <Separator />
-
-              <section>
-                <h2 className="text-2xl font-bold mb-4 text-green-600">Need Help?</h2>
-                <p className="text-muted-foreground mb-4">
-                  If you have any questions about returns or need assistance with your return, please contact us:
-                </p>
-                <div className="space-y-2 text-muted-foreground">
-                  <p>
-                    <strong>Email:</strong> returns@knittedgourmet.ng
-                  </p>
-                  <p>
-                    <strong>Phone:</strong> +234 800 KNITTED
-                  </p>
-                  <p>
-                    <strong>Hours:</strong> Monday - Friday, 9:00 AM - 6:00 PM (WAT)
-                  </p>
-                </div>
-                <div className="mt-6">
-                  <Button className="bg-green-600 hover:bg-green-700" asChild>
-                    <Link href="/contact">Contact Customer Service</Link>
-                  </Button>
-                </div>
-              </section>
-            </CardContent>
-          </Card>
-        </div>
-      </main>
-      <Footer />
+        <h2>6. Contact Information</h2>
+        <p>
+          For any questions regarding our returns and exchange policy, please contact us at:
+          <br />
+          Email: <a href="mailto:support@knittedgourmet.com">support@knittedgourmet.com</a>
+          <br />
+          Phone: +234 800 123 4567 (Mon-Fri, 9 AM - 5 PM WAT)
+        </p>
+      </div>
     </div>
   )
 }
