@@ -21,9 +21,11 @@ export function Header() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [currentUser, setCurrentUser] = useState<any>(null)
+  const [isClient, setIsClient] = useState(false)
   const cartItemCount = 2 // This would come from your cart state
 
   useEffect(() => {
+    setIsClient(true)
     // Check for current user in localStorage
     const user = localStorage.getItem("currentUser")
     if (user) {
@@ -141,7 +143,7 @@ export function Header() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                {currentUser ? (
+                {isClient && currentUser ? (
                   <>
                     <DropdownMenuItem asChild>
                       <Link
@@ -213,7 +215,7 @@ export function Header() {
                     Contact
                   </Link>
                   <div className="border-t pt-4">
-                    {currentUser ? (
+                    {isClient && currentUser ? (
                       <>
                         <Link
                           href={
