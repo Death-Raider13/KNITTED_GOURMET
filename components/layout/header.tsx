@@ -1,272 +1,181 @@
 "use client"
 
-import type React from "react"
-
-import { useState, useEffect } from "react"
 import Link from "next/link"
-import { Search, ShoppingCart, User, Menu, Heart } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { SheetTrigger, SheetContent, Sheet } from "@/components/ui/sheet"
+import { MenuIcon, ShoppingCartIcon, UserIcon, Search } from "lucide-react" // Import Search icon
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenu } from "@/components/ui/dropdown-menu"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useEffect, useState } from "react"
+import { getUserSessionAction, logoutAction } from "@/actions/auth"
+import { useRouter } from "next/navigation"
 
 export function Header() {
-  const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [currentUser, setCurrentUser] = useState<any>(null)
-  const cartItemCount = 2 // This would come from your cart state
+  const [user, setUser] = useState<any>(null)
+  const router = useRouter()
 
   useEffect(() => {
-    // Check for current user in localStorage
-    const user = localStorage.getItem("currentUser")
-    if (user) {
-      setCurrentUser(JSON.parse(user))
+    const fetchUser = async () => {
+      const session = await getUserSessionAction()
+      if (session.success) {
+        setUser(session.user)
+      } else {
+        setUser(null)
+      }
     }
+    fetchUser()
   }, [])
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      window.location.href = `/search?q=${encodeURIComponent(searchQuery.trim())}`
-    }
-  }
-
-  const handleLogout = () => {
-    localStorage.removeItem("currentUser")
-    localStorage.removeItem("rememberUser")
-    setCurrentUser(null)
-    window.location.href = "/"
+  const handleLogout = async () => {
+    await logoutAction()
+    setUser(null)
+    router.push("/auth/signin")
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
-            <div className="h-8 w-8 rounded-full bg-gradient-to-r from-green-600 to-red-600" />
-            <span className="text-xl font-bold text-primary">KNITTED_GOURMET</span>
-            <span className="text-xs bg-green-600 text-white px-2 py-1 rounded">Nigeria</span>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-6">
-            <Link
-              href="/categories/nigerian-confectioneries"
-              className="text-sm font-medium hover:text-primary transition-colors"
-            >
-              Confectioneries
-            </Link>
-            <Link
-              href="/categories/crocheted-bags-purses"
-              className="text-sm font-medium hover:text-primary transition-colors"
-            >
-              Bags & Purses
-            </Link>
-            <Link
-              href="/categories/nigerian-clothing"
-              className="text-sm font-medium hover:text-primary transition-colors"
-            >
-              Clothing
-            </Link>
-            <Link
-              href="/categories/nigerian-accessories"
-              className="text-sm font-medium hover:text-primary transition-colors"
-            >
-              Accessories
-            </Link>
-            <Link href="/vendors" className="text-sm font-medium hover:text-primary transition-colors">
-              Vendors
-            </Link>
-            <Link href="/about" className="text-sm font-medium hover:text-primary transition-colors">
-              About
-            </Link>
-            <Link href="/contact" className="text-sm font-medium hover:text-primary transition-colors">
-              Contact
-            </Link>
-          </nav>
-
-          {/* Search Bar */}
-          <div className="hidden md:flex flex-1 max-w-md mx-6">
-            <form onSubmit={handleSearch} className="relative w-full">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search Nigerian products..."
-                className="pl-10 pr-4"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </form>
-          </div>
-
-          {/* Right Actions */}
-          <div className="flex items-center space-x-2">
-            {/* Mobile Search */}
-            <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsSearchOpen(!isSearchOpen)}>
-              <Search className="h-5 w-5" />
-            </Button>
-
-            {/* Wishlist */}
-            <Button variant="ghost" size="icon" asChild>
-              <Link href="/wishlist">
-                <Heart className="h-5 w-5" />
-              </Link>
-            </Button>
-
-            {/* Cart */}
-            <Button variant="ghost" size="icon" className="relative" asChild>
-              <Link href="/cart">
-                <ShoppingCart className="h-5 w-5" />
-                {cartItemCount > 0 && (
-                  <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs">
-                    {cartItemCount}
-                  </Badge>
-                )}
-              </Link>
-            </Button>
-
-            {/* User Menu */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <User className="h-5 w-5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                {currentUser ? (
-                  <>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={
-                          currentUser.type === "admin"
-                            ? "/admin/dashboard"
-                            : currentUser.type === "vendor"
-                              ? "/vendor/dashboard"
-                              : "/account/dashboard"
-                        }
-                      >
-                        Dashboard
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/account">My Account</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/orders">My Orders</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleLogout}>Sign Out</DropdownMenuItem>
-                  </>
-                ) : (
-                  <>
-                    <DropdownMenuItem asChild>
-                      <Link href="/auth/signin">Sign In</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/auth/signup">Sign Up</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link href="/vendor/signup">Become a Vendor</Link>
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Mobile Menu */}
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-80">
-                <div className="flex flex-col space-y-4 mt-6">
-                  <Link href="/categories/nigerian-confectioneries" className="text-lg font-medium">
-                    Confectioneries
-                  </Link>
-                  <Link href="/categories/crocheted-bags-purses" className="text-lg font-medium">
-                    Bags & Purses
-                  </Link>
-                  <Link href="/categories/nigerian-clothing" className="text-lg font-medium">
-                    Clothing
-                  </Link>
-                  <Link href="/categories/nigerian-accessories" className="text-lg font-medium">
-                    Accessories
-                  </Link>
-                  <Link href="/vendors" className="text-lg font-medium">
-                    Vendors
-                  </Link>
-                  <Link href="/about" className="text-lg font-medium">
-                    About
-                  </Link>
-                  <Link href="/contact" className="text-lg font-medium">
-                    Contact
-                  </Link>
-                  <div className="border-t pt-4">
-                    {currentUser ? (
-                      <>
-                        <Link
-                          href={
-                            currentUser.type === "admin"
-                              ? "/admin/dashboard"
-                              : currentUser.type === "vendor"
-                                ? "/vendor/dashboard"
-                                : "/account/dashboard"
-                          }
-                          className="text-lg font-medium block mb-2"
-                        >
-                          Dashboard
-                        </Link>
-                        <Button
-                          onClick={handleLogout}
-                          variant="ghost"
-                          className="text-lg font-medium w-full justify-start p-0"
-                        >
-                          Sign Out
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        <Link href="/auth/signin" className="text-lg font-medium block mb-2">
-                          Sign In
-                        </Link>
-                        <Link href="/auth/signup" className="text-lg font-medium">
-                          Sign Up
-                        </Link>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </SheetContent>
-            </Sheet>
-          </div>
+    <header className="flex h-16 w-full items-center justify-between px-4 md:px-6 border-b">
+      <Link className="flex items-center gap-2" href="/">
+        <img src="/knitted-gourmet-logo.png" alt="KNITTED_GOURMET Logo" className="h-8 w-auto" />
+        <span className="sr-only">KNITTED_GOURMET</span>
+      </Link>
+      <nav className="hidden md:flex items-center gap-6">
+        <Link className="font-medium hover:underline" href="/shop">
+          Shop Now
+        </Link>
+        <Link className="font-medium hover:underline" href="/vendors">
+          Vendors
+        </Link>
+        <Link className="font-medium hover:underline" href="/categories/nigerian-confectioneries">
+          Confectioneries
+        </Link>
+        <Link className="font-medium hover:underline" href="/categories/crocheted-bags-purses">
+          Bags & Purses
+        </Link>
+        <Link className="font-medium hover:underline" href="/categories/nigerian-clothing">
+          Clothing
+        </Link>
+        <Link className="font-medium hover:underline" href="/categories/nigerian-accessories">
+          Accessories
+        </Link>
+      </nav>
+      <div className="flex items-center gap-4">
+        <div className="relative hidden md:block">
+          <Input className="pl-8" placeholder="Search products..." type="search" />
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" /> {/* Replaced SearchIcon with Search */}
         </div>
-
-        {/* Mobile Search Bar */}
-        {isSearchOpen && (
-          <div className="md:hidden py-4 border-t">
-            <form onSubmit={handleSearch} className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search Nigerian products..."
-                className="pl-10 pr-4"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </form>
-          </div>
+        <Button className="relative" size="icon" variant="ghost">
+          <ShoppingCartIcon className="h-5 w-5" />
+          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+            0
+          </span>
+          <span className="sr-only">Shopping Cart</span>
+        </Button>
+        {user ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={user.image || "/placeholder-user.jpg"} alt={user.name || "User"} />
+                  <AvatarFallback>{user.name ? user.name.charAt(0) : "U"}</AvatarFallback>
+                </Avatar>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end" forceMount>
+              <DropdownMenuItem>
+                <Link href="/account/dashboard" className="w-full">
+                  My Account
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Link href="/orders" className="w-full">
+                  My Orders
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Link href="/wishlist" className="w-full">
+                  Wishlist
+                </Link>
+              </DropdownMenuItem>
+              {user.type === "admin" && (
+                <DropdownMenuItem>
+                  <Link href="/admin" className="w-full">
+                    Admin Dashboard
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              {user.type === "vendor" && (
+                <DropdownMenuItem>
+                  <Link href="/vendor/dashboard" className="w-full">
+                    Vendor Dashboard
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <Button size="sm" variant="ghost" asChild>
+            <Link href="/auth/signin">
+              <UserIcon className="h-5 w-5 mr-2" />
+              Sign In
+            </Link>
+          </Button>
         )}
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button className="md:hidden bg-transparent" size="icon" variant="outline">
+              <MenuIcon className="h-6 w-6" />
+              <span className="sr-only">Toggle navigation menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="right">
+            <div className="flex flex-col gap-4 p-4">
+              <Link className="font-medium hover:underline" href="/shop">
+                Shop Now
+              </Link>
+              <Link className="font-medium hover:underline" href="/vendors">
+                Vendors
+              </Link>
+              <Link className="font-medium hover:underline" href="/categories/nigerian-confectioneries">
+                Confectioneries
+              </Link>
+              <Link className="font-medium hover:underline" href="/categories/crocheted-bags-purses">
+                Bags & Purses
+              </Link>
+              <Link className="font-medium hover:underline" href="/categories/nigerian-clothing">
+                Clothing
+              </Link>
+              <Link className="font-medium hover:underline" href="/categories/nigerian-accessories">
+                Accessories
+              </Link>
+              <Link className="font-medium hover:underline" href="/about">
+                About Us
+              </Link>
+              <Link className="font-medium hover:underline" href="/contact">
+                Contact
+              </Link>
+              <Link className="font-medium hover:underline" href="/faq">
+                FAQ
+              </Link>
+              <Link className="font-medium hover:underline" href="/returns">
+                Returns & Exchange
+              </Link>
+              <Link className="font-medium hover:underline" href="/shipping">
+                Shipping Information
+              </Link>
+              <Link className="font-medium hover:underline" href="/orders">
+                My Orders
+              </Link>
+              <Link className="font-medium hover:underline" href="/privacy">
+                Privacy Policy
+              </Link>
+              <Link className="font-medium hover:underline" href="/terms">
+                Terms of Service
+              </Link>
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
     </header>
   )
