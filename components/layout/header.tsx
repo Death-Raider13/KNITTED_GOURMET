@@ -142,46 +142,48 @@ export function Header() {
                   <User className="h-5 w-5" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                {isClient && currentUser ? (
-                  <>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={
-                          currentUser.type === "admin"
-                            ? "/admin/dashboard"
-                            : currentUser.type === "vendor"
-                              ? "/vendor/dashboard"
-                              : "/account/dashboard"
-                        }
-                      >
-                        Dashboard
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/account">My Account</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/orders">My Orders</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleLogout}>Sign Out</DropdownMenuItem>
-                  </>
-                ) : (
-                  <>
-                    <DropdownMenuItem asChild>
-                      <Link href="/auth/signin">Sign In</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/auth/signup">Sign Up</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link href="/vendor/signup">Become a Vendor</Link>
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
+              {isClient && (
+                <DropdownMenuContent align="end" className="w-56">
+                  {currentUser ? (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={
+                            currentUser.type === "admin"
+                              ? "/admin/dashboard"
+                              : currentUser.type === "vendor"
+                                ? "/vendor/dashboard"
+                                : "/account/dashboard"
+                          }
+                        >
+                          Dashboard
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/account">My Account</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/orders">My Orders</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleLogout}>Sign Out</DropdownMenuItem>
+                    </>
+                  ) : (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link href="/auth/signin">Sign In</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/auth/signup">Sign Up</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild>
+                        <Link href="/vendor/signup">Become a Vendor</Link>
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              )}
             </DropdownMenu>
 
             {/* Mobile Menu */}
@@ -191,65 +193,67 @@ export function Header() {
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-80">
-                <div className="flex flex-col space-y-4 mt-6">
-                  <Link href="/categories/nigerian-confectioneries" className="text-lg font-medium">
-                    Confectioneries
-                  </Link>
-                  <Link href="/categories/crocheted-bags-purses" className="text-lg font-medium">
-                    Bags & Purses
-                  </Link>
-                  <Link href="/categories/nigerian-clothing" className="text-lg font-medium">
-                    Clothing
-                  </Link>
-                  <Link href="/categories/nigerian-accessories" className="text-lg font-medium">
-                    Accessories
-                  </Link>
-                  <Link href="/vendors" className="text-lg font-medium">
-                    Vendors
-                  </Link>
-                  <Link href="/about" className="text-lg font-medium">
-                    About
-                  </Link>
-                  <Link href="/contact" className="text-lg font-medium">
-                    Contact
-                  </Link>
-                  <div className="border-t pt-4">
-                    {isClient && currentUser ? (
-                      <>
-                        <Link
-                          href={
-                            currentUser.type === "admin"
-                              ? "/admin/dashboard"
-                              : currentUser.type === "vendor"
-                                ? "/vendor/dashboard"
-                                : "/account/dashboard"
-                          }
-                          className="text-lg font-medium block mb-2"
-                        >
-                          Dashboard
-                        </Link>
-                        <Button
-                          onClick={handleLogout}
-                          variant="ghost"
-                          className="text-lg font-medium w-full justify-start p-0"
-                        >
-                          Sign Out
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        <Link href="/auth/signin" className="text-lg font-medium block mb-2">
-                          Sign In
-                        </Link>
-                        <Link href="/auth/signup" className="text-lg font-medium">
-                          Sign Up
-                        </Link>
-                      </>
-                    )}
+              {isClient && (
+                <SheetContent side="right" className="w-80">
+                  <div className="flex flex-col space-y-4 mt-6">
+                    <Link href="/categories/nigerian-confectioneries" className="text-lg font-medium">
+                      Confectioneries
+                    </Link>
+                    <Link href="/categories/crocheted-bags-purses" className="text-lg font-medium">
+                      Bags & Purses
+                    </Link>
+                    <Link href="/categories/nigerian-clothing" className="text-lg font-medium">
+                      Clothing
+                    </Link>
+                    <Link href="/categories/nigerian-accessories" className="text-lg font-medium">
+                      Accessories
+                    </Link>
+                    <Link href="/vendors" className="text-lg font-medium">
+                      Vendors
+                    </Link>
+                    <Link href="/about" className="text-lg font-medium">
+                      About
+                    </Link>
+                    <Link href="/contact" className="text-lg font-medium">
+                      Contact
+                    </Link>
+                    <div className="border-t pt-4">
+                      {currentUser ? (
+                        <>
+                          <Link
+                            href={
+                              currentUser.type === "admin"
+                                ? "/admin/dashboard"
+                                : currentUser.type === "vendor"
+                                  ? "/vendor/dashboard"
+                                  : "/account/dashboard"
+                            }
+                            className="text-lg font-medium block mb-2"
+                          >
+                            Dashboard
+                          </Link>
+                          <Button
+                            onClick={handleLogout}
+                            variant="ghost"
+                            className="text-lg font-medium w-full justify-start p-0"
+                          >
+                            Sign Out
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <Link href="/auth/signin" className="text-lg font-medium block mb-2">
+                            Sign In
+                          </Link>
+                          <Link href="/auth/signup" className="text-lg font-medium">
+                            Sign Up
+                          </Link>
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </SheetContent>
+                </SheetContent>
+              )}
             </Sheet>
           </div>
         </div>
