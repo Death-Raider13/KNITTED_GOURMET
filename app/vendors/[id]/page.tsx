@@ -2,8 +2,6 @@
 
 import { useState } from "react"
 import { useParams } from "next/navigation"
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -108,10 +106,6 @@ export default function VendorStorePage() {
   const [activeTab, setActiveTab] = useState("products")
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1">
-        {/* Vendor Header */}
         <section className="bg-gradient-to-r from-green-50 to-red-50 py-12">
           <div className="container mx-auto px-4">
             <div className="flex flex-col md:flex-row items-start space-y-6 md:space-y-0 md:space-x-8">
@@ -446,8 +440,5 @@ export default function VendorStorePage() {
             </Tabs>
           </div>
         </section>
-      </main>
-      <Footer />
-    </div>
   )
 }

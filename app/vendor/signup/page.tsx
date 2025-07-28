@@ -12,8 +12,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Eye, EyeOff, Mail, Lock, User, Phone, Building, FileText, MapPin } from "lucide-react"
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 
 const nigerianStates = [
   "Abia",
@@ -70,9 +68,6 @@ export default function VendorSignUpPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 py-12 px-4">
         <div className="container mx-auto max-w-2xl">
           <Card>
             <CardHeader className="text-center">
@@ -316,8 +311,5 @@ export default function VendorSignUpPage() {
             </CardContent>
           </Card>
         </div>
-      </main>
-      <Footer />
-    </div>
   )
 }

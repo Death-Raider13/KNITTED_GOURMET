@@ -1,14 +1,9 @@
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
+
 import { Card, CardContent } from "@/components/ui/card"
 import { Heart, Users, Package, Award, MapPin, Phone, Mail } from "lucide-react"
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1">
-        {/* Hero Section */}
         <section className="bg-gradient-to-r from-green-50 to-red-50 py-20">
           <div className="container mx-auto px-4 text-center">
             <h1 className="text-4xl lg:text-6xl font-bold mb-6">
@@ -195,8 +190,5 @@ export default function AboutPage() {
             </div>
           </div>
         </section>
-      </main>
-      <Footer />
-    </div>
   )
 }

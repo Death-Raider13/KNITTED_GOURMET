@@ -197,7 +197,7 @@ export default function VerifyEmailPage() {
               <Label htmlFor="code" className="sr-only">
                 Verification Code
               </Label>
-              <InputOTP maxLength={6} value={code} onChange={(value) => setCode(value)}>
+              <InputOTP maxLength={6} value={code} onChange={(value: React.SetStateAction<string>) => setCode(value)}>
                 <InputOTPGroup className="justify-center">
                   <InputOTPSlot index={0} />
                   <InputOTPSlot index={1} />

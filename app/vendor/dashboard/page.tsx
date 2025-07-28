@@ -6,8 +6,6 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Package, ShoppingCart, DollarSign, TrendingUp, Plus, Eye, Edit, Truck, Star } from "lucide-react"
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 
 export default function VendorDashboard() {
   const [vendorStats] = useState({
@@ -70,9 +68,6 @@ export default function VendorDashboard() {
   ])
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 p-6">
         <div className="container mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold">Vendor Dashboard</h1>
@@ -302,8 +297,5 @@ export default function VendorDashboard() {
             </TabsContent>
           </Tabs>
         </div>
-      </main>
-      <Footer />
-    </div>
   )
 }
