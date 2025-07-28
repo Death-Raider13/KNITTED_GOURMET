@@ -1,4 +1,7 @@
+// actions/auth.ts
 "use server"
+
+import { cookies } from 'next/headers'
 
 // Mock user database - In production, this would be in your database
 const mockUsers = [
@@ -29,17 +32,6 @@ const mockUsers = [
   },
 ]
 
-// Mock session storage (in a real app, use cookies/JWT)
-let currentSession: {
-  id: number
-  email: string
-  type: string
-  name: string
-  businessName?: string
-  verified: boolean
-  signedUpAt: string
-} | null = null
-
 export async function signInAction(formData: FormData) {
   const email = formData.get("email") as string
   const password = formData.get("password") as string
@@ -50,7 +42,8 @@ export async function signInAction(formData: FormData) {
     if (!user.verified) {
       return { success: false, message: "Please verify your email address first." }
     }
-    currentSession = {
+    
+    const sessionData = {
       id: user.id,
       email: user.email,
       type: user.type,
@@ -59,7 +52,16 @@ export async function signInAction(formData: FormData) {
       verified: user.verified,
       signedUpAt: new Date().toISOString(),
     }
-    return { success: true, message: "Sign in successful!", user: currentSession }
+
+    // Store session in cookie
+    cookies().set('mock-session', JSON.stringify(sessionData), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24, // 24 hours
+    })
+
+    return { success: true, message: "Sign in successful!", user: sessionData }
   } else {
     return { success: false, message: "Invalid email or password." }
   }
@@ -83,7 +85,7 @@ export async function signUpAction(formData: FormData) {
     name,
     type: accountType,
     verified: false, // New users are unverified
-  } as any // Use any for now to allow businessName for vendor
+  } as any
 
   if (accountType === "vendor") {
     newUser.businessName = formData.get("businessName") as string
@@ -91,19 +93,25 @@ export async function signUpAction(formData: FormData) {
 
   mockUsers.push(newUser)
 
-  // Simulate sending verification email - this would be handled by email.ts action
-  // For now, just return success and let the client redirect to verify-email
   return { success: true, message: "Sign up successful! Please verify your email.", userId: newUserId }
 }
 
 export async function logoutAction() {
-  currentSession = null
+  cookies().delete('mock-session')
   return { success: true, message: "Logged out successfully." }
 }
 
 export async function getUserSessionAction() {
-  if (currentSession) {
-    return { success: true, user: currentSession }
+  try {
+    const sessionCookie = cookies().get('mock-session')
+    if (sessionCookie) {
+      const sessionData = JSON.parse(sessionCookie.value)
+      return { success: true, user: sessionData }
+    }
+  } catch (error) {
+    console.error('Error parsing session:', error)
+    // Clean up invalid cookie
+    cookies().delete('mock-session')
   }
   return { success: false, user: null }
 }
