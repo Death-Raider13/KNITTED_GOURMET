@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
+import { Header } from "@/components/layout/header"
+import { Footer } from "@/components/layout/footer"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -589,6 +591,9 @@ export default function VendorOnboardingPage() {
   const progress = ((currentStep + 1) / ONBOARDING_STEPS.length) * 100
 
   return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      <main className="flex-1 py-12 px-4">
         <div className="container mx-auto max-w-4xl">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold mb-4 text-green-600">Vendor Onboarding</h1>
@@ -661,5 +666,8 @@ export default function VendorOnboardingPage() {
             )}
           </div>
         </div>
+      </main>
+      <Footer />
+    </div>
   )
 }
