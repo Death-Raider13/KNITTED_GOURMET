@@ -1,4 +1,3 @@
-
 import { Card, CardContent } from "@/components/ui/card"
 import { Heart, Users, Package, Award, MapPin, Phone, Mail } from "lucide-react"
 
