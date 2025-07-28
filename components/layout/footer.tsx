@@ -43,7 +43,7 @@ export function Footer() {
         </div>
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">Quick Links</h3>
-          <nav className="space-y-2">
+          <nav className="flex flex-col space-y-2">
             <Link className="text-sm hover:underline" href="/shop">
               Shop Now
             </Link>
@@ -68,8 +68,8 @@ export function Footer() {
           </nav>
         </div>
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Legal</h3>
-          <nav className="space-y-2">
+          <h3 className="text-lg font-semibold">Legal <Terms></Terms></h3>
+          <nav className="flex flex-col space-y-2">
             <Link className="text-sm hover:underline" href="/privacy">
               Privacy Policy
             </Link>
