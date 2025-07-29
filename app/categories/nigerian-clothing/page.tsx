@@ -1,5 +1,3 @@
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -69,9 +67,6 @@ export default function NigerianClothingPage() {
   ]
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 py-8">
         <div className="container mx-auto px-4">
           {/* Page Header */}
           <div className="mb-8">
@@ -136,8 +131,5 @@ export default function NigerianClothingPage() {
             ))}
           </div>
         </div>
-      </main>
-      <Footer />
-    </div>
   )
 }

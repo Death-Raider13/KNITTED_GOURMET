@@ -17,8 +17,7 @@ import { useToast } from "@/hooks/use-toast"
 import { signUpAction, getUserSessionAction } from "@/actions/auth"
 import { sendVerificationEmailAction } from "@/actions/email"
 import { Mail, Lock, Phone } from "lucide-react"
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
+
 
 // Mock user database - In production, this would be in your database
 // NOTE: For a real application, this data should be stored in a secure database,
@@ -123,9 +122,6 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 flex items-center justify-center py-12 px-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">Create Account</CardTitle>
@@ -272,8 +268,5 @@ export default function SignUpPage() {
             </p>
           </CardFooter>
         </Card>
-      </main>
-      <Footer />
-    </div>
   )
 }

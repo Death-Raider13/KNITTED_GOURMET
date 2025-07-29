@@ -8,8 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft, Heart } from "lucide-react"
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
+
 
 interface CartItem {
   id: number
@@ -80,9 +79,7 @@ export default function CartPage() {
 
   if (cartItems.length === 0) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 py-12 px-4">
+  
           <div className="container mx-auto max-w-4xl">
             <div className="text-center py-16">
               <ShoppingBag className="h-24 w-24 text-muted-foreground mx-auto mb-6" />
@@ -98,16 +95,10 @@ export default function CartPage() {
               </Button>
             </div>
           </div>
-        </main>
-        <Footer />
-      </div>
     )
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 py-12 px-4">
         <div className="container mx-auto max-w-6xl">
           <div className="mb-8">
             <h1 className="text-3xl font-bold mb-2">Shopping Cart</h1>
@@ -312,8 +303,5 @@ export default function CartPage() {
             </div>
           </div>
         </div>
-      </main>
-      <Footer />
-    </div>
   )
 }

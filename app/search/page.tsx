@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import { useSearchParams, useRouter } from "next/navigation"
+import { useState, useEffect } from "react"
+import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { AdvancedSearch } from "@/components/search/advanced-search"
@@ -24,17 +24,6 @@ interface Product {
   category: string
   inStock: boolean
   featured: boolean
-}
-
-interface SearchFilters {
-  query: string;
-  category: string;
-  priceRange: [number, number];
-  location: string;
-  vendor: string;
-  inStock: boolean;
-  featured: boolean;
-  sortBy: string;
 }
 
 const mockProducts: Product[] = [
@@ -123,56 +112,39 @@ const mockProducts: Product[] = [
 
 export default function SearchPage() {
   const searchParams = useSearchParams()
-  const router = useRouter()
-  const [products] = useState<Product[]>(mockProducts)
+  const [products, setProducts] = useState<Product[]>(mockProducts)
   const [filteredProducts, setFilteredProducts] = useState<Product[]>(mockProducts)
   const [isLoading, setIsLoading] = useState(false)
-  const [currentFilters, setCurrentFilters] = useState<SearchFilters>({
-    query: "",
-    category: "all",
-    priceRange: [0, 50000],
-    location: "all",
-    vendor: "",
-    inStock: false,
-    featured: false,
-    sortBy: "relevance",
-  })
 
-  // Memoized search function
-  const performSearch = useCallback((filters: SearchFilters) => {
-    setIsLoading(true)
-    setCurrentFilters(filters)
-
-    // Update URL with search parameters
-    const params = new URLSearchParams()
-    if (filters.query) params.set('q', filters.query)
-    if (filters.category !== 'all') params.set('category', filters.category)
-    if (filters.location !== 'all') params.set('location', filters.location)
-    if (filters.vendor) params.set('vendor', filters.vendor)
-    if (filters.inStock) params.set('inStock', 'true')
-    if (filters.featured) params.set('featured', 'true')
-    if (filters.sortBy !== 'relevance') params.set('sortBy', filters.sortBy)
-    if (filters.priceRange[0] !== 0 || filters.priceRange[1] !== 50000) {
-      params.set('priceMin', filters.priceRange[0].toString())
-      params.set('priceMax', filters.priceRange[1].toString())
+  useEffect(() => {
+    const query = searchParams.get("q")
+    if (query) {
+      handleSearch({
+        query,
+        category: "all",
+        priceRange: [0, 50000],
+        location: "all",
+        vendor: "",
+        inStock: false,
+        featured: false,
+        sortBy: "relevance",
+      })
     }
+  }, [searchParams])
 
-    // Update URL without triggering navigation
-    const newUrl = params.toString() ? `/search?${params.toString()}` : '/search'
-    window.history.replaceState({}, '', newUrl)
+  const handleSearch = (filters: any) => {
+    setIsLoading(true)
 
-    // Simulate API call delay
     setTimeout(() => {
       let filtered = [...products]
 
       // Filter by query
       if (filters.query) {
-        const query = filters.query.toLowerCase()
         filtered = filtered.filter(
           (product) =>
-            product.name.toLowerCase().includes(query) ||
-            product.vendor.toLowerCase().includes(query) ||
-            product.category.toLowerCase().includes(query),
+            product.name.toLowerCase().includes(filters.query.toLowerCase()) ||
+            product.vendor.toLowerCase().includes(filters.query.toLowerCase()) ||
+            product.category.toLowerCase().includes(filters.query.toLowerCase()),
         )
       }
 
@@ -188,16 +160,12 @@ export default function SearchPage() {
 
       // Filter by location
       if (filters.location && filters.location !== "all") {
-        filtered = filtered.filter((product) => 
-          product.location.toLowerCase() === filters.location.toLowerCase().replace("-", " ")
-        )
+        filtered = filtered.filter((product) => product.location.toLowerCase() === filters.location.replace("-", " "))
       }
 
       // Filter by vendor
       if (filters.vendor) {
-        filtered = filtered.filter((product) => 
-          product.vendor.toLowerCase().includes(filters.vendor.toLowerCase())
-        )
+        filtered = filtered.filter((product) => product.vendor.toLowerCase().includes(filters.vendor.toLowerCase()))
       }
 
       // Filter by stock
@@ -231,61 +199,11 @@ export default function SearchPage() {
 
       setFilteredProducts(filtered)
       setIsLoading(false)
-    }, 300)
-  }, [products])
-
-  // Initialize filters from URL parameters
-  useEffect(() => {
-    const query = searchParams.get("q") || ""
-    const category = searchParams.get("category") || "all"
-    const location = searchParams.get("location") || "all"
-    const vendor = searchParams.get("vendor") || ""
-    const inStock = searchParams.get("inStock") === "true"
-    const featured = searchParams.get("featured") === "true"
-    const sortBy = searchParams.get("sortBy") || "relevance"
-    const priceMin = parseInt(searchParams.get("priceMin") || "0")
-    const priceMax = parseInt(searchParams.get("priceMax") || "50000")
-
-    const initialFilters: SearchFilters = {
-      query,
-      category,
-      priceRange: [priceMin, priceMax],
-      location,
-      vendor,
-      inStock,
-      featured,
-      sortBy,
-    }
-
-    // Only perform search if there are actual search parameters
-    if (searchParams.toString()) {
-      performSearch(initialFilters)
-    } else {
-      setCurrentFilters(initialFilters)
-    }
-  }, [searchParams, performSearch])
-
-  const handleSearch = (filters: SearchFilters) => {
-    performSearch(filters)
+    }, 500)
   }
 
   const handleClearSearch = () => {
-    const clearedFilters: SearchFilters = {
-      query: "",
-      category: "all",
-      priceRange: [0, 50000],
-      location: "all",
-      vendor: "",
-      inStock: false,
-      featured: false,
-      sortBy: "relevance",
-    }
-    
-    setCurrentFilters(clearedFilters)
     setFilteredProducts(products)
-    
-    // Clear URL parameters
-    router.push('/search')
   }
 
   return (
@@ -303,11 +221,7 @@ export default function SearchPage() {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {/* Search Filters */}
             <div className="lg:col-span-1">
-              <AdvancedSearch 
-                onSearch={handleSearch} 
-                onClear={handleClearSearch}
-                initialFilters={currentFilters}
-              />
+              <AdvancedSearch onSearch={handleSearch} onClear={handleClearSearch} />
             </div>
 
             {/* Search Results */}
@@ -317,11 +231,6 @@ export default function SearchPage() {
                   <h2 className="text-xl font-semibold">
                     {isLoading ? "Searching..." : `${filteredProducts.length} Products Found`}
                   </h2>
-                  {(currentFilters.query || currentFilters.category !== 'all' || currentFilters.location !== 'all') && (
-                    <Button variant="outline" size="sm" onClick={handleClearSearch}>
-                      Clear All Filters
-                    </Button>
-                  )}
                 </div>
               </div>
 

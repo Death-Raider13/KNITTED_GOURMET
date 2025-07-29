@@ -9,8 +9,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Key, Shield, ArrowLeft } from "lucide-react"
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 import Link from "next/link"
 
 export default function AdminKeyLoginPage() {
@@ -38,9 +36,7 @@ export default function AdminKeyLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 flex items-center justify-center py-12 px-4">
+
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
@@ -102,8 +98,5 @@ export default function AdminKeyLoginPage() {
             </div>
           </CardContent>
         </Card>
-      </main>
-      <Footer />
-    </div>
   )
 }
