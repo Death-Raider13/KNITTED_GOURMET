@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -14,112 +15,73 @@ import { getUserVerificationStatusAction } from "@/actions/email"
 
 export default function SignInPage() {
   const [loading, setLoading] = useState(false)
-  const [sessionChecked, setSessionChecked] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
 
   useEffect(() => {
-    let isMounted = true
-
     const checkSession = async () => {
-      try {
-        const session = await getUserSessionAction()
-        if (session.success && session.user && isMounted) {
-          // If already logged in, redirect to dashboard based on user type
-          const dashboardPath = session.user.type === "admin" 
-            ? "/admin/dashboard"
-            : session.user.type === "vendor"
-            ? "/vendor/dashboard"
-            : "/account/dashboard"
-          
-          router.replace(dashboardPath) // Use replace instead of push
-          return
-        }
-      } catch (error) {
-        console.error('Session check error:', error)
-      } finally {
-        if (isMounted) {
-          setSessionChecked(true)
+      const session = await getUserSessionAction()
+      if (session.success && session.user) {
+        // If already logged in, redirect to dashboard based on user type
+        if (session.user.type === "admin") {
+          router.push("/admin/dashboard")
+        } else if (session.user.type === "vendor") {
+          router.push("/vendor/dashboard")
+        } else {
+          router.push("/account/dashboard")
         }
       }
     }
-    
     checkSession()
-
-    return () => {
-      isMounted = false
-    }
   }, [router])
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setLoading(true)
-    
-    try {
-      const formData = new FormData(event.currentTarget)
-      const email = formData.get("email") as string
+    const formData = new FormData(event.currentTarget)
+    const email = formData.get("email") as string
 
-      const result = await signInAction(formData)
+    const result = await signInAction(formData)
 
-      if (result.success) {
-        // Check email verification status
-        const verificationStatus = await getUserVerificationStatusAction(email)
-        if (verificationStatus.success && !verificationStatus.isVerified) {
-          toast({
-            title: "Account Not Verified",
-            description: "Please verify your email address to log in.",
-            variant: "destructive",
-          })
-          router.push(`/auth/verify-email?email=${encodeURIComponent(email)}`)
-        } else if (verificationStatus.success && verificationStatus.isVerified) {
-          toast({
-            title: "Sign In Successful!",
-            description: result.message,
-          })
-          
-          // Small delay before redirect to ensure session is set
-          setTimeout(() => {
-            const dashboardPath = result.user?.type === "admin"
-              ? "/admin/dashboard"
-              : result.user?.type === "vendor"
-              ? "/vendor/dashboard"
-              : "/account/dashboard"
-            
-            router.replace(dashboardPath) // Use replace instead of push
-          }, 500)
+    if (result.success) {
+      // Check email verification status
+      const verificationStatus = await getUserVerificationStatusAction(email)
+      if (verificationStatus.success && !verificationStatus.isVerified) {
+        toast({
+          title: "Account Not Verified",
+          description: "Please verify your email address to log in.",
+          variant: "destructive",
+        })
+        router.push(`/auth/verify-email?email=${encodeURIComponent(email)}`)
+      } else if (verificationStatus.success && verificationStatus.isVerified) {
+        toast({
+          title: "Sign In Successful!",
+          description: result.message,
+        })
+        // Redirect based on user type
+        if (result.user?.type === "admin") {
+          router.push("/admin/dashboard")
+        } else if (result.user?.type === "vendor") {
+          router.push("/vendor/dashboard")
         } else {
-          toast({
-            title: "Sign In Failed",
-            description: verificationStatus.error || "Could not determine verification status.",
-            variant: "destructive",
-          })
+          router.push("/account/dashboard")
         }
       } else {
+        // This case should ideally not happen if signInAction was successful
         toast({
           title: "Sign In Failed",
-          description: result.message,
+          description: verificationStatus.error || "Could not determine verification status.",
           variant: "destructive",
         })
       }
-    } catch (error) {
-      console.error('Sign in error:', error)
+    } else {
       toast({
-        title: "Error",
-        description: "An unexpected error occurred. Please try again.",
+        title: "Sign In Failed",
+        description: result.message,
         variant: "destructive",
       })
-    } finally {
-      setLoading(false)
     }
-  }
-
-  // Show loading while checking session
-  if (!sessionChecked) {
-    return (
-      <div className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-gray-100">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-      </div>
-    )
+    setLoading(false)
   }
 
   return (
@@ -148,16 +110,6 @@ export default function SignInPage() {
             <Link className="underline" href="/auth/signup">
               Sign Up
             </Link>
-          </div>
-          
-          {/* Test credentials helper */}
-          <div className="mt-6 p-3 bg-gray-50 rounded-lg text-xs">
-            <div className="font-semibold mb-2">Test Credentials:</div>
-            <div className="space-y-1">
-              <div><strong>Admin:</strong> lateefedidi4@gmail.com / lovers@1203</div>
-              <div><strong>Vendor:</strong> vendor@example.com / password123</div>
-              <div><strong>Customer:</strong> customer@example.com / password123</div>
-            </div>
           </div>
         </CardContent>
       </Card>

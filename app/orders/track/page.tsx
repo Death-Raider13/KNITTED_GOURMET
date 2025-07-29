@@ -9,6 +9,9 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Search, Truck, CheckCircle, MapPin, Clock } from "lucide-react"
+import { Header } from "@/components/layout/header"
+import { Footer } from "@/components/layout/footer"
+
 export default function OrderTrackingPage() {
   const [trackingNumber, setTrackingNumber] = useState("")
   const [trackingData, setTrackingData] = useState<any>(null)
@@ -93,7 +96,9 @@ export default function OrderTrackingPage() {
   }
 
   return (
-  
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      <main className="flex-1 py-12 px-4">
         <div className="container mx-auto max-w-4xl">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold mb-4">Track Your Order</h1>
@@ -217,5 +222,8 @@ export default function OrderTrackingPage() {
             </div>
           )}
         </div>
+      </main>
+      <Footer />
+    </div>
   )
 }

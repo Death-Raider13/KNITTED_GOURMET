@@ -17,6 +17,8 @@ import {
   AlertTriangle,
   LogOut,
 } from "lucide-react"
+import { Header } from "@/components/layout/header"
+import { Footer } from "@/components/layout/footer"
 import { useToast } from "@/hooks/use-toast"
 
 export default function AdminDashboard() {
@@ -87,7 +89,9 @@ export default function AdminDashboard() {
   }
 
   return (
-
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      <main className="flex-1 bg-gray-50 py-8">
         <div className="max-w-7xl mx-auto px-4">
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
@@ -296,5 +300,8 @@ export default function AdminDashboard() {
             </TabsContent>
           </Tabs>
         </div>
+      </main>
+      <Footer />
+    </div>
   )
 }

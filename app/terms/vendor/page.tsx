@@ -1,9 +1,13 @@
+import { Header } from "@/components/layout/header"
+import { Footer } from "@/components/layout/footer"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 
 export default function VendorTermsPage() {
   return (
-
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      <main className="flex-1 py-12 px-4">
         <div className="container mx-auto max-w-4xl">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold mb-4 text-green-600">Vendor Terms of Service</h1>
@@ -327,5 +331,8 @@ export default function VendorTermsPage() {
             </CardContent>
           </Card>
         </div>
+      </main>
+      <Footer />
+    </div>
   )
 }
