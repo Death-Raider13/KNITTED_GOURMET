@@ -3,35 +3,28 @@ import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 import { Toaster } from "@/components/ui/toaster"
-import { FloatingActionButton } from "@/components/layout/fab" // Import FAB
 
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "KNITTED_GOURMET",
+  title: "KNITTED_GOURMET Nigeria - Premium Nigerian Marketplace",
   description:
-    "Your destination for authentic Nigerian confectioneries, exquisite crocheted bags, stylish clothing, and unique accessories.",
+    "Discover authentic Nigerian confectioneries, handcrafted bags, clothing, and accessories from talented local vendors across Nigeria.",
+  keywords: "Nigerian marketplace, confectioneries, handcrafted bags, Nigerian clothing, accessories, local vendors",
     generator: 'v0.dev'
 }
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode
-}>) {
+}) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body className={inter.className}>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <div className="flex flex-col min-h-screen">
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-            <FloatingActionButton /> {/* Add FAB here */}
-          </div>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+          {children}
           <Toaster />
         </ThemeProvider>
       </body>
