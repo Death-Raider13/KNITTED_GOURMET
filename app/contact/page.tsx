@@ -88,7 +88,7 @@ export default function ContactPage() {
                     <div>
                       <h3 className="font-semibold">Phone</h3>
                       <p className="text-sm text-muted-foreground">
-                        +2348034770098
+                        +234 704 KNITTED
                         <br />
                         +2347045598649
                       </p>
