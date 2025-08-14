@@ -162,7 +162,7 @@ export default function AboutPage() {
                   <MapPin className="h-8 w-8 text-green-600 mx-auto mb-4" />
                   <h3 className="font-semibold mb-2">Address</h3>
                   <p className="text-sm text-muted-foreground">
-                    123 Victoria Island
+                    3,Taofeek Abolaji Street Ilasamaja
                     <br />
                     Lagos, Nigeria
                   </p>
@@ -174,9 +174,9 @@ export default function AboutPage() {
                   <Phone className="h-8 w-8 text-green-600 mx-auto mb-4" />
                   <h3 className="font-semibold mb-2">Phone</h3>
                   <p className="text-sm text-muted-foreground">
-                    +234 800 KNITTED
+                    +234 704 KNITTED
                     <br />
-                    +234 803 123 4567
+                    +2347045598649
                   </p>
                 </CardContent>
               </Card>
@@ -186,7 +186,7 @@ export default function AboutPage() {
                   <Mail className="h-8 w-8 text-green-600 mx-auto mb-4" />
                   <h3 className="font-semibold mb-2">Email</h3>
                   <p className="text-sm text-muted-foreground">
-                    support@knittedgourmet.ng
+                    edidifathia73@gmail.com
                     <br />
                     vendors@knittedgourmet.ng
                   </p>
