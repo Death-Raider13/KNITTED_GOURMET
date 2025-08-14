@@ -23,34 +23,68 @@ import {
   Mail,
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/lib/context/auth-context"
+import {
+  getUserOrders,
+  getUserStats,
+  getUserAddresses,
+  getWishlistItems,
+  type UserOrder,
+  type UserStats,
+  type UserAddress,
+} from "@/lib/database/users"
 
 export default function CustomerDashboard() {
-  const [user, setUser] = useState<any>(null)
+  const { user, profile, loading: authLoading, signOut } = useAuth()
+  const [orders, setOrders] = useState<UserOrder[]>([])
+  const [stats, setStats] = useState<UserStats | null>(null)
+  const [addresses, setAddresses] = useState<UserAddress[]>([])
+  const [wishlistItems, setWishlistItems] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const router = useRouter()
   const { toast } = useToast()
 
   useEffect(() => {
-    // Check if user is logged in
-    const currentUser = localStorage.getItem("currentUser")
-    if (!currentUser) {
+    if (!authLoading && !user) {
       router.push("/auth/signin")
       return
     }
 
-    const userData = JSON.parse(currentUser)
-    if (userData.type !== "customer") {
-      router.push("/auth/signin")
-      return
+    if (user && profile) {
+      loadDashboardData()
     }
+  }, [user, profile, authLoading, router])
 
-    setUser(userData)
-    setLoading(false)
-  }, [router])
+  const loadDashboardData = async () => {
+    if (!user) return
 
-  const handleLogout = () => {
-    localStorage.removeItem("currentUser")
-    localStorage.removeItem("pendingVerification")
+    setLoading(true)
+    try {
+      const [ordersData, statsData, addressesData, wishlistData] = await Promise.all([
+        getUserOrders(user.id, 5),
+        getUserStats(user.id),
+        getUserAddresses(user.id),
+        getWishlistItems(user.id),
+      ])
+
+      setOrders(ordersData)
+      setStats(statsData)
+      setAddresses(addressesData)
+      setWishlistItems(wishlistData)
+    } catch (error) {
+      console.error("Error loading dashboard data:", error)
+      toast({
+        title: "Error",
+        description: "Failed to load dashboard data. Please refresh the page.",
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    await signOut()
     toast({
       title: "Logged Out",
       description: "You have been successfully logged out.",
@@ -58,7 +92,7 @@ export default function CustomerDashboard() {
     router.push("/")
   }
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-green-600"></div>
@@ -66,70 +100,25 @@ export default function CustomerDashboard() {
     )
   }
 
-  if (!user) {
+  if (!user || !profile) {
     return null
   }
 
-  // Mock data for demonstration
-  const recentOrders = [
-    {
-      id: "ORD-001",
-      date: "2024-01-15",
-      status: "Delivered",
-      total: "₦15,500",
-      items: 3,
-    },
-    {
-      id: "ORD-002",
-      date: "2024-01-10",
-      status: "In Transit",
-      total: "₦8,200",
-      items: 2,
-    },
-    {
-      id: "ORD-003",
-      date: "2024-01-05",
-      status: "Processing",
-      total: "₦12,800",
-      items: 4,
-    },
-  ]
-
-  const wishlistItems = [
-    {
-      id: 1,
-      name: "Handwoven Ankara Bag",
-      price: "₦8,500",
-      image: "/placeholder.svg?height=80&width=80",
-    },
-    {
-      id: 2,
-      name: "Nigerian Chin Chin Pack",
-      price: "₦2,500",
-      image: "/placeholder.svg?height=80&width=80",
-    },
-    {
-      id: 3,
-      name: "Crocheted Phone Case",
-      price: "₦3,200",
-      image: "/placeholder.svg?height=80&width=80",
-    },
-  ]
-
-  const addresses = [
-    {
-      id: 1,
-      type: "Home",
-      address: "15 Admiralty Way, Lekki Phase 1, Lagos",
-      isDefault: true,
-    },
-    {
-      id: 2,
-      type: "Office",
-      address: "Plot 123 Central Business District, Abuja",
-      isDefault: false,
-    },
-  ]
+  const getStatusBadge = (status: string) => {
+    switch (status.toLowerCase()) {
+      case "delivered":
+        return <Badge className="bg-green-100 text-green-800">Delivered</Badge>
+      case "shipped":
+      case "in_transit":
+        return <Badge className="bg-blue-100 text-blue-800">In Transit</Badge>
+      case "processing":
+        return <Badge className="bg-yellow-100 text-yellow-800">Processing</Badge>
+      case "pending":
+        return <Badge variant="outline">Pending</Badge>
+      default:
+        return <Badge variant="secondary">{status}</Badge>
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -140,7 +129,9 @@ export default function CustomerDashboard() {
           <div className="mb-8">
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-3xl font-bold text-green-600">Welcome back, {user.name}!</h1>
+                <h1 className="text-3xl font-bold text-green-600">
+                  Welcome back, {profile.first_name || user.email?.split("@")[0]}!
+                </h1>
                 <p className="text-muted-foreground mt-2">Manage your orders, wishlist, and account settings</p>
               </div>
               <Button
@@ -162,7 +153,7 @@ export default function CustomerDashboard() {
                     <Package className="h-6 w-6 text-green-600" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">12</p>
+                    <p className="text-2xl font-bold">{stats?.totalOrders || 0}</p>
                     <p className="text-sm text-muted-foreground">Total Orders</p>
                   </div>
                 </div>
@@ -176,7 +167,7 @@ export default function CustomerDashboard() {
                     <Heart className="h-6 w-6 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">8</p>
+                    <p className="text-2xl font-bold">{stats?.wishlistItems || 0}</p>
                     <p className="text-sm text-muted-foreground">Wishlist Items</p>
                   </div>
                 </div>
@@ -190,7 +181,7 @@ export default function CustomerDashboard() {
                     <Star className="h-6 w-6 text-purple-600" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">4.8</p>
+                    <p className="text-2xl font-bold">{stats?.averageRating || 0}</p>
                     <p className="text-sm text-muted-foreground">Avg Rating</p>
                   </div>
                 </div>
@@ -204,7 +195,7 @@ export default function CustomerDashboard() {
                     <CreditCard className="h-6 w-6 text-orange-600" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">₦45,200</p>
+                    <p className="text-2xl font-bold">₦{stats?.totalSpent.toLocaleString() || 0}</p>
                     <p className="text-sm text-muted-foreground">Total Spent</p>
                   </div>
                 </div>
@@ -234,30 +225,26 @@ export default function CustomerDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {recentOrders.map((order) => (
+                    {orders.map((order) => (
                       <div key={order.id} className="flex items-center justify-between p-4 border rounded-lg">
                         <div className="flex items-center space-x-4">
                           <div className="p-2 bg-green-100 rounded-lg">
                             <ShoppingBag className="h-5 w-5 text-green-600" />
                           </div>
                           <div>
-                            <p className="font-medium">{order.id}</p>
+                            <p className="font-medium">{order.order_number}</p>
                             <p className="text-sm text-muted-foreground">
-                              {order.items} items • {order.date}
+                              {order.order_items.length} items • {new Date(order.created_at).toLocaleDateString()}
                             </p>
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className="font-medium">{order.total}</p>
-                          <Badge
-                            variant={order.status === "Delivered" ? "default" : "secondary"}
-                            className={order.status === "Delivered" ? "bg-green-100 text-green-800" : ""}
-                          >
-                            {order.status}
-                          </Badge>
+                          <p className="font-medium">₦{order.total_amount_naira.toLocaleString()}</p>
+                          {getStatusBadge(order.status)}
                         </div>
                       </div>
                     ))}
+                    {orders.length === 0 && <p className="text-muted-foreground text-center py-8">No orders found</p>}
                   </div>
                   <div className="mt-6">
                     <Button variant="outline" className="w-full bg-transparent">
@@ -280,25 +267,39 @@ export default function CustomerDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {wishlistItems.map((item) => (
-                      <div key={item.id} className="border rounded-lg p-4">
-                        <img
-                          src={item.image || "/placeholder.svg"}
-                          alt={item.name}
-                          className="w-full h-32 object-cover rounded-md mb-3"
-                        />
-                        <h3 className="font-medium mb-2">{item.name}</h3>
-                        <p className="text-green-600 font-bold mb-3">{item.price}</p>
-                        <div className="flex space-x-2">
-                          <Button size="sm" className="flex-1 bg-green-600 hover:bg-green-700">
-                            Add to Cart
-                          </Button>
-                          <Button size="sm" variant="outline" className="border-red-200 text-red-600 bg-transparent">
-                            Remove
-                          </Button>
+                    {wishlistItems.map((item) => {
+                      const primaryImage =
+                        item.products?.product_images?.find((img: any) => img.is_primary) ||
+                        item.products?.product_images?.[0]
+
+                      return (
+                        <div key={item.id} className="border rounded-lg p-4">
+                          <img
+                            src={primaryImage?.image_url || "/placeholder.svg?height=150&width=200&text=Product"}
+                            alt={primaryImage?.alt_text || item.products?.name}
+                            className="w-full h-32 object-cover rounded-md mb-3"
+                          />
+                          <h3 className="font-medium mb-2">{item.products?.name}</h3>
+                          <p className="text-green-600 font-bold mb-3">
+                            ₦{item.products?.price_naira.toLocaleString()}
+                          </p>
+                          <div className="flex space-x-2">
+                            <Button size="sm" className="flex-1 bg-green-600 hover:bg-green-700">
+                              Add to Cart
+                            </Button>
+                            <Button size="sm" variant="outline" className="border-red-200 text-red-600 bg-transparent">
+                              Remove
+                            </Button>
+                          </div>
                         </div>
+                      )
+                    })}
+                    {wishlistItems.length === 0 && (
+                      <div className="col-span-full text-center py-8">
+                        <Heart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                        <p className="text-muted-foreground">Your wishlist is empty</p>
                       </div>
-                    ))}
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -324,21 +325,24 @@ export default function CustomerDashboard() {
                           </div>
                           <div>
                             <div className="flex items-center space-x-2">
-                              <p className="font-medium">{address.type}</p>
-                              {address.isDefault && (
+                              <p className="font-medium capitalize">{address.type}</p>
+                              {address.is_default && (
                                 <Badge variant="secondary" className="bg-green-100 text-green-800">
                                   Default
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-sm text-muted-foreground">{address.address}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {address.address_line_1}, {address.city}, {address.state}
+                            </p>
+                            <p className="text-sm text-muted-foreground">{address.phone}</p>
                           </div>
                         </div>
                         <div className="flex space-x-2">
                           <Button size="sm" variant="outline">
                             Edit
                           </Button>
-                          {!address.isDefault && (
+                          {!address.is_default && (
                             <Button size="sm" variant="outline" className="border-red-200 text-red-600 bg-transparent">
                               Delete
                             </Button>
@@ -346,6 +350,9 @@ export default function CustomerDashboard() {
                         </div>
                       </div>
                     ))}
+                    {addresses.length === 0 && (
+                      <p className="text-muted-foreground text-center py-8">No addresses found</p>
+                    )}
                   </div>
                   <div className="mt-6">
                     <Button
@@ -374,7 +381,9 @@ export default function CustomerDashboard() {
                     <div className="space-y-4">
                       <div>
                         <label className="text-sm font-medium">Full Name</label>
-                        <p className="mt-1 p-2 border rounded-md bg-gray-50">{user.name}</p>
+                        <p className="mt-1 p-2 border rounded-md bg-gray-50">
+                          {profile.first_name} {profile.last_name}
+                        </p>
                       </div>
                       <div>
                         <label className="text-sm font-medium">Email Address</label>
@@ -387,27 +396,31 @@ export default function CustomerDashboard() {
                         <label className="text-sm font-medium">Phone Number</label>
                         <p className="mt-1 p-2 border rounded-md bg-gray-50 flex items-center">
                           <Phone className="h-4 w-4 mr-2 text-muted-foreground" />
-                          {user.phone || "+234 803 123 4567"}
+                          {profile.phone || "Not provided"}
                         </p>
                       </div>
                     </div>
                     <div className="space-y-4">
                       <div>
                         <label className="text-sm font-medium">Account Type</label>
-                        <p className="mt-1 p-2 border rounded-md bg-gray-50 capitalize">{user.type}</p>
+                        <p className="mt-1 p-2 border rounded-md bg-gray-50 capitalize">Customer</p>
                       </div>
                       <div>
                         <label className="text-sm font-medium">Member Since</label>
                         <p className="mt-1 p-2 border rounded-md bg-gray-50 flex items-center">
                           <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
-                          January 2024
+                          {new Date(profile.created_at).toLocaleDateString("en-NG", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          })}
                         </p>
                       </div>
                       <div>
                         <label className="text-sm font-medium">Account Status</label>
                         <p className="mt-1 p-2 border rounded-md bg-green-50 text-green-800 flex items-center">
                           <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                          Active & Verified
+                          {profile.is_verified ? "Active & Verified" : "Active - Pending Verification"}
                         </p>
                       </div>
                     </div>

@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -70,22 +69,6 @@ export default function SignInPage() {
       }
 
       if (data.user) {
-        // Get user profile from Supabase
-        const { data: profile } = await supabase.from("profiles").select("*").eq("id", data.user.id).single()
-
-        const userData = {
-          id: data.user.id,
-          email: data.user.email,
-          name: profile?.full_name || data.user.email?.split("@")[0],
-          type: "user",
-          emailVerified: data.user.email_confirmed_at !== null,
-        }
-
-        localStorage.setItem("currentUser", JSON.stringify(userData))
-        if (rememberMe) {
-          localStorage.setItem("rememberUser", "true")
-        }
-
         toast({
           title: "Welcome back!",
           description: "You have been successfully signed in.",

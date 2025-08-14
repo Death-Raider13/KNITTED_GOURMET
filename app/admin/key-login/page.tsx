@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -12,26 +11,47 @@ import { Key, Shield, ArrowLeft } from "lucide-react"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import Link from "next/link"
+import { validateAdminKey } from "@/lib/database/admin"
+import { useToast } from "@/hooks/use-toast"
 
 export default function AdminKeyLoginPage() {
   const [adminKey, setAdminKey] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
   const router = useRouter()
+  const { toast } = useToast()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
     setError("")
 
-    // Simulate admin key validation
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    try {
+      const keyHash = btoa(adminKey) // Simple base64 encoding - in production use proper hashing
+      const isValid = await validateAdminKey(keyHash)
 
-    if (adminKey === "NIGERIA_ADMIN_2024") {
-      // Redirect to admin dashboard
-      router.push("/admin/dashboard")
-    } else {
-      setError("Invalid admin key. Access denied.")
+      if (isValid) {
+        // Store admin session
+        localStorage.setItem(
+          "adminSession",
+          JSON.stringify({
+            authenticated: true,
+            timestamp: Date.now(),
+          }),
+        )
+
+        toast({
+          title: "Access Granted",
+          description: "Welcome to the admin dashboard.",
+        })
+
+        router.push("/admin/dashboard")
+      } else {
+        setError("Invalid admin key. Access denied.")
+      }
+    } catch (error) {
+      console.error("Admin key validation error:", error)
+      setError("An error occurred during validation. Please try again.")
     }
 
     setIsLoading(false)
@@ -47,10 +67,7 @@ export default function AdminKeyLoginPage() {
               <Shield className="h-6 w-6 text-red-600" />
             </div>
             <CardTitle className="text-2xl">Admin Key Required</CardTitle>
-            <CardDescription>
-              You have been authenticated as an admin. Please enter your admin key to access the administrative
-              dashboard.
-            </CardDescription>
+            <CardDescription>Enter your admin key to access the administrative dashboard.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -94,9 +111,9 @@ export default function AdminKeyLoginPage() {
 
             <div className="mt-4 text-center">
               <Button variant="ghost" className="text-green-600 hover:text-green-700" asChild>
-                <Link href="/auth/signin">
+                <Link href="/">
                   <ArrowLeft className="h-4 w-4 mr-2" />
-                  Back to Login
+                  Back to Home
                 </Link>
               </Button>
             </div>

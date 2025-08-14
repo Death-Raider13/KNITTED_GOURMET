@@ -5,6 +5,8 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { FloatingActionButton } from "@/components/layout/fab"
+import { CartProvider } from "@/lib/context/cart-context"
+import { AuthProvider } from "@/lib/context/auth-context"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -25,9 +27,13 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-          {children}
-          <FloatingActionButton />
-          <Toaster />
+          <AuthProvider>
+            <CartProvider>
+              {children}
+              <FloatingActionButton />
+              <Toaster />
+            </CartProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

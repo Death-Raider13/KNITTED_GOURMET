@@ -14,15 +14,9 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
 import { CreditCard, Truck, MapPin, Phone, Mail, Lock, CheckCircle } from "lucide-react"
-
-interface CartItem {
-  id: number
-  name: string
-  price: number
-  quantity: number
-  vendor: string
-  image: string
-}
+import { useCart } from "@/lib/context/cart-context"
+import { createOrder } from "@/lib/database/cart"
+import { useToast } from "@/hooks/use-toast"
 
 const nigerianStates = [
   "Lagos",
@@ -44,27 +38,10 @@ const nigerianStates = [
 
 export default function CheckoutPage() {
   const router = useRouter()
+  const { items, getTotalPrice, clearCart } = useCart()
+  const { toast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
   const [currentStep, setCurrentStep] = useState(1)
-
-  const [cartItems] = useState<CartItem[]>([
-    {
-      id: 1,
-      name: "Premium Chin Chin (500g)",
-      price: 2500,
-      quantity: 2,
-      vendor: "Sweet Lagos Confectionery",
-      image: "/placeholder.svg?height=80&width=80&text=Chin+Chin",
-    },
-    {
-      id: 2,
-      name: "Ankara Handbag - Floral Design",
-      price: 8500,
-      quantity: 1,
-      vendor: "Ankara Crafts Nigeria",
-      image: "/placeholder.svg?height=80&width=80&text=Ankara+Bag",
-    },
-  ])
 
   const [shippingInfo, setShippingInfo] = useState({
     firstName: "",
@@ -86,9 +63,15 @@ export default function CheckoutPage() {
     name: "",
   })
 
-  const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const subtotal = getTotalPrice()
   const shipping = subtotal > 10000 ? 0 : 1500
   const total = subtotal + shipping
+
+  // Redirect if cart is empty
+  if (items.length === 0) {
+    router.push("/cart")
+    return null
+  }
 
   const handleShippingChange = (field: string, value: string) => {
     setShippingInfo((prev) => ({ ...prev, [field]: value }))
@@ -102,31 +85,39 @@ export default function CheckoutPage() {
     setIsLoading(true)
 
     try {
-      // Simulate order processing
-      await new Promise((resolve) => setTimeout(resolve, 3000))
-
-      const orderNumber = `ORD-NG-${Date.now()}`
-      const trackingNumber = `GIG${Math.random().toString(36).substr(2, 9).toUpperCase()}`
-
-      // Store order in localStorage (in a real app, this would be sent to your backend)
-      const orderData = {
-        orderNumber,
-        trackingNumber,
-        items: cartItems,
-        total,
+      const result = await createOrder({
+        userId: 1, // Mock user ID - replace with actual auth
+        cartItems: items,
         shippingInfo,
         paymentMethod,
-        orderDate: new Date().toISOString(),
-        status: "confirmed",
+        subtotal,
+        shipping,
+        total,
+      })
+
+      if (result.success) {
+        toast({
+          title: "Order Placed Successfully",
+          description: `Your order ${result.orderNumber} has been confirmed.`,
+        })
+
+        // Clear cart and redirect
+        clearCart()
+        router.push(`/checkout/success?order=${result.orderNumber}`)
+      } else {
+        toast({
+          title: "Order Failed",
+          description: result.error || "Failed to place order. Please try again.",
+          variant: "destructive",
+        })
       }
-
-      localStorage.setItem(`order_${orderNumber}`, JSON.stringify(orderData))
-
-      // Redirect to success page
-      router.push(`/checkout/success?order=${orderNumber}`)
     } catch (error) {
       console.error("Order failed:", error)
-      alert("Order failed. Please try again.")
+      toast({
+        title: "Order Failed",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      })
     } finally {
       setIsLoading(false)
     }
@@ -540,21 +531,30 @@ export default function CheckoutPage() {
                 <CardContent className="space-y-4">
                   {/* Items */}
                   <div className="space-y-3">
-                    {cartItems.map((item) => (
-                      <div key={item.id} className="flex items-center space-x-3">
-                        <img
-                          src={item.image || "/placeholder.svg"}
-                          alt={item.name}
-                          className="w-12 h-12 rounded object-cover"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">{item.name}</p>
-                          <p className="text-xs text-muted-foreground">{item.vendor}</p>
-                          <p className="text-xs">Qty: {item.quantity}</p>
+                    {items.map((item) => {
+                      const primaryImage =
+                        item.products.product_images?.find((img) => img.is_primary) || item.products.product_images?.[0]
+
+                      return (
+                        <div key={item.id} className="flex items-center space-x-3">
+                          <img
+                            src={primaryImage?.image_url || "/placeholder.svg?height=50&width=50&text=Product"}
+                            alt={primaryImage?.alt_text || item.products.name}
+                            className="w-12 h-12 rounded object-cover"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium truncate">{item.products.name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {item.products.vendor_profiles?.business_name}
+                            </p>
+                            <p className="text-xs">Qty: {item.quantity}</p>
+                          </div>
+                          <p className="text-sm font-medium">
+                            ₦{(item.products.price_naira * item.quantity).toLocaleString()}
+                          </p>
                         </div>
-                        <p className="text-sm font-medium">₦{(item.price * item.quantity).toLocaleString()}</p>
-                      </div>
-                    ))}
+                      )
+                    })}
                   </div>
 
                   <Separator />
