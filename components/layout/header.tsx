@@ -250,23 +250,23 @@ export function Header() {
               </SheetContent>
             </Sheet>
           </div>
-        </div>
 
-        {/* Mobile Search Bar */}
-        {isSearchOpen && (
-          <div className="md:hidden py-4 border-t">
-            <form onSubmit={handleSearch} className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search Nigerian products..."
-                className="pl-10 pr-4"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </form>
-          </div>
-        )}
+          {/* Mobile Search Bar */}
+          {isSearchOpen && (
+            <div className="md:hidden py-4 border-t">
+              <form onSubmit={handleSearch} className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  type="search"
+                  placeholder="Search Nigerian products..."
+                  className="pl-10 pr-4"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </form>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )

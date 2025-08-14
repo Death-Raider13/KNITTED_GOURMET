@@ -4,15 +4,16 @@ import { Inter } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
+import { FloatingActionButton } from "@/components/layout/fab"
 
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "KNITTED_GOURMET Nigeria - Premium Nigerian Marketplace",
+  title: "KNITTED_GOURMET - Authentic Nigerian Products",
   description:
-    "Discover authentic Nigerian confectioneries, handcrafted bags, clothing, and accessories from talented local vendors across Nigeria.",
-  keywords: "Nigerian marketplace, confectioneries, handcrafted bags, Nigerian clothing, accessories, local vendors",
-    generator: 'v0.dev'
+    "Discover authentic Nigerian confectioneries, handcrafted bags, and beautiful accessories from verified local vendors.",
+  keywords: "Nigerian products, confectioneries, handcrafted bags, accessories, Nigeria marketplace",
+    generator: 'v0.app'
 }
 
 export default function RootLayout({
@@ -21,10 +22,11 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           {children}
+          <FloatingActionButton />
           <Toaster />
         </ThemeProvider>
       </body>
