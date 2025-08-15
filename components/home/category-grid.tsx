@@ -1,39 +1,11 @@
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { ArrowRight } from "lucide-react"
+import { getCategoriesWithCounts } from "@/lib/database/homepage"
 
-const categories = [
-  {
-    name: "Nigerian Confectioneries",
-    slug: "nigerian-confectioneries",
-    description: "Chin chin, puff puff, meat pie & more",
-    image: "/placeholder.svg?height=300&width=400&text=Nigerian+Confectioneries",
-    itemCount: "300+ items",
-  },
-  {
-    name: "Crocheted Bags & Purses",
-    slug: "crocheted-bags-purses",
-    description: "Handmade Ankara & traditional bags",
-    image: "/placeholder.svg?height=300&width=400&text=Crocheted+Bags",
-    itemCount: "150+ items",
-  },
-  {
-    name: "Nigerian Clothing",
-    slug: "nigerian-clothing",
-    description: "Ankara, Agbada, Dashiki & modern fashion",
-    image: "/placeholder.svg?height=300&width=400&text=Nigerian+Clothing",
-    itemCount: "400+ items",
-  },
-  {
-    name: "Nigerian Accessories",
-    slug: "nigerian-accessories",
-    description: "Beads, jewelry & fashion accessories",
-    image: "/placeholder.svg?height=300&width=400&text=Nigerian+Accessories",
-    itemCount: "250+ items",
-  },
-]
+export async function CategoryGrid() {
+  const categories = await getCategoriesWithCounts()
 
-export function CategoryGrid() {
   return (
     <section className="py-16 lg:py-24">
       <div className="container mx-auto px-4">

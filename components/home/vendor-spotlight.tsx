@@ -3,50 +3,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Star, MapPin, Package } from "lucide-react"
+import { getSpotlightVendors } from "@/lib/database/homepage"
 
-const spotlightVendors = [
-  {
-    id: 1,
-    name: "Sweet Lagos Confectionery",
-    description:
-      "Premium Nigerian confectioneries and traditional sweets made with local ingredients and authentic recipes.",
-    location: "Lagos, Nigeria",
-    rating: 4.9,
-    reviews: 342,
-    products: 45,
-    image: "/placeholder.svg?height=200&width=200&text=Sweet+Lagos",
-    badge: "Top Rated",
-    specialties: ["Chin Chin", "Puff Puff", "Meat Pie"],
-  },
-  {
-    id: 2,
-    name: "Ankara Crafts Nigeria",
-    description:
-      "Beautiful handwoven bags and accessories made with authentic Nigerian Ankara fabrics and traditional techniques.",
-    location: "Abuja, Nigeria",
-    rating: 4.8,
-    reviews: 198,
-    products: 67,
-    image: "/placeholder.svg?height=200&width=200&text=Ankara+Crafts",
-    badge: "Eco-Friendly",
-    specialties: ["Ankara Bags", "Traditional Bags", "Accessories"],
-  },
-  {
-    id: 3,
-    name: "Nigerian Beads & Jewelry",
-    description:
-      "Unique handcrafted jewelry pieces featuring traditional Nigerian beads and ethically sourced materials.",
-    location: "Kano, Nigeria",
-    rating: 5.0,
-    reviews: 156,
-    products: 89,
-    image: "/placeholder.svg?height=200&width=200&text=Nigerian+Beads",
-    badge: "Premium",
-    specialties: ["Beads", "Necklaces", "Bracelets"],
-  },
-]
+export async function VendorSpotlight() {
+  const spotlightVendors = await getSpotlightVendors()
 
-export function VendorSpotlight() {
   return (
     <section className="py-16 lg:py-24">
       <div className="container mx-auto px-4">

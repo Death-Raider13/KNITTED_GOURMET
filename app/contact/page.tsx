@@ -11,10 +11,11 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { MapPin, Phone, Mail, Clock, Send } from "lucide-react"
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle } from "lucide-react"
 
 export default function ContactPage() {
   const [isLoading, setIsLoading] = useState(false)
+  const [isSubmitted, setIsSubmitted] = useState(false)
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -28,24 +29,65 @@ export default function ContactPage() {
     e.preventDefault()
     setIsLoading(true)
 
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 2000))
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      })
 
-    setIsLoading(false)
-    // Reset form or show success message
-    alert("Thank you for your message! We'll get back to you within 24 hours.")
-    setFormData({
-      name: "",
-      email: "",
-      phone: "",
-      subject: "",
-      category: "",
-      message: "",
-    })
+      if (response.ok) {
+        setIsSubmitted(true)
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          subject: "",
+          category: "",
+          message: "",
+        })
+      } else {
+        const errorData = await response.json()
+        alert(`Error: ${errorData.error || "Failed to submit form"}`)
+      }
+    } catch (error) {
+      console.error("Form submission error:", error)
+      alert("Failed to submit form. Please try again.")
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
+  }
+
+  if (isSubmitted) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 py-12 px-4">
+          <div className="container mx-auto max-w-2xl text-center">
+            <Card className="border-green-100">
+              <CardContent className="p-12">
+                <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-6" />
+                <h1 className="text-3xl font-bold mb-4 text-green-600">Message Sent Successfully!</h1>
+                <p className="text-lg text-muted-foreground mb-6">
+                  Thank you for contacting us. We've received your message and will get back to you within 24 hours
+                  during business days.
+                </p>
+                <Button onClick={() => setIsSubmitted(false)} className="bg-green-600 hover:bg-green-700">
+                  Send Another Message
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    )
   }
 
   return (

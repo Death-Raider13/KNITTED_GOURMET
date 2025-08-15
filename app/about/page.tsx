@@ -2,8 +2,11 @@ import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { Card, CardContent } from "@/components/ui/card"
 import { Heart, Users, Package, Award, MapPin, Phone, Mail } from "lucide-react"
+import { getHomepageStats } from "@/lib/database/homepage"
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const stats = await getHomepageStats()
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -61,19 +64,19 @@ export default function AboutPage() {
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
               <div className="text-center">
-                <div className="text-4xl font-bold text-green-600 mb-2">200+</div>
+                <div className="text-4xl font-bold text-green-600 mb-2">{stats.vendors.toLocaleString()}+</div>
                 <div className="text-muted-foreground">Active Vendors</div>
               </div>
               <div className="text-center">
-                <div className="text-4xl font-bold text-green-600 mb-2">1,000+</div>
+                <div className="text-4xl font-bold text-green-600 mb-2">{stats.products.toLocaleString()}+</div>
                 <div className="text-muted-foreground">Products</div>
               </div>
               <div className="text-center">
-                <div className="text-4xl font-bold text-green-600 mb-2">50,000+</div>
+                <div className="text-4xl font-bold text-green-600 mb-2">{stats.users.toLocaleString()}+</div>
                 <div className="text-muted-foreground">Happy Customers</div>
               </div>
               <div className="text-center">
-                <div className="text-4xl font-bold text-green-600 mb-2">36</div>
+                <div className="text-4xl font-bold text-green-600 mb-2">{stats.states}</div>
                 <div className="text-muted-foreground">States Covered</div>
               </div>
             </div>

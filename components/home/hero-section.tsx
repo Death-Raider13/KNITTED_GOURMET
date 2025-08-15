@@ -1,8 +1,11 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, Star } from "lucide-react"
+import { getHomepageStats } from "@/lib/database/homepage"
 
-export function HeroSection() {
+export async function HeroSection() {
+  const stats = await getHomepageStats()
+
   return (
     <section className="relative bg-gradient-to-r from-green-50 to-red-50 py-20 lg:py-32">
       <div className="container mx-auto px-4">
@@ -15,7 +18,9 @@ export function HeroSection() {
                     <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
                   ))}
                 </div>
-                <span className="text-sm text-muted-foreground">Trusted by 50,000+ Nigerians</span>
+                <span className="text-sm text-muted-foreground">
+                  Trusted by {stats.users.toLocaleString()}+ Nigerians
+                </span>
               </div>
               <h1 className="text-4xl lg:text-6xl font-bold tracking-tight">
                 Discover Authentic
@@ -33,7 +38,7 @@ export function HeroSection() {
 
             <div className="flex flex-col sm:flex-row gap-4">
               <Button size="lg" className="text-lg px-8 bg-green-600 hover:bg-green-700" asChild>
-                <Link href="/products">
+                <Link href="/shop">
                   Shop Now
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
@@ -50,15 +55,15 @@ export function HeroSection() {
 
             <div className="grid grid-cols-3 gap-8 pt-8">
               <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">1,000+</div>
+                <div className="text-2xl font-bold text-green-600">{stats.products.toLocaleString()}+</div>
                 <div className="text-sm text-muted-foreground">Products</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">200+</div>
+                <div className="text-2xl font-bold text-green-600">{stats.vendors.toLocaleString()}+</div>
                 <div className="text-sm text-muted-foreground">Vendors</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">36</div>
+                <div className="text-2xl font-bold text-green-600">{stats.states}</div>
                 <div className="text-sm text-muted-foreground">States</div>
               </div>
             </div>
