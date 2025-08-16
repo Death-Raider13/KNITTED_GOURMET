@@ -1,34 +1,35 @@
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { ArrowRight } from "lucide-react"
+import Image from "next/image"
 
 const categories = [
   {
     name: "Nigerian Confectioneries",
     slug: "nigerian-confectioneries",
     description: "Chin chin, puff puff, meat pie & more",
-    image: "/placeholder.svg?height=300&width=400&text=Nigerian+Confectioneries",
+    image: "/images/categories/confectioneries.png",
     itemCount: "300+ items",
   },
   {
     name: "Crocheted Bags & Purses",
     slug: "crocheted-bags-purses",
     description: "Handmade Ankara & traditional bags",
-    image: "/placeholder.svg?height=300&width=400&text=Crocheted+Bags",
+    image: "/images/categories/crocheted-bags.png",
     itemCount: "150+ items",
   },
   {
     name: "Nigerian Clothing",
     slug: "nigerian-clothing",
     description: "Ankara, Agbada, Dashiki & modern fashion",
-    image: "/placeholder.svg?height=300&width=400&text=Nigerian+Clothing",
+    image: "/images/categories/nigerian-clothing.png",
     itemCount: "400+ items",
   },
   {
     name: "Nigerian Accessories",
     slug: "nigerian-accessories",
     description: "Beads, jewelry & fashion accessories",
-    image: "/placeholder.svg?height=300&width=400&text=Nigerian+Accessories",
+    image: "/images/categories/accessories.png",
     itemCount: "250+ items",
   },
 ]
@@ -48,19 +49,25 @@ export function CategoryGrid() {
           {categories.map((category) => (
             <Link key={category.slug} href={`/categories/${category.slug}`}>
               <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden border-green-100 hover:border-green-200">
-                <div className="aspect-[4/3] overflow-hidden">
-                  <img
+                <div className="aspect-[4/3] overflow-hidden relative">
+                  <Image
                     src={category.image || "/placeholder.svg"}
                     alt={category.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
                   />
+                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors duration-300" />
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="bg-white/90 backdrop-blur-sm rounded-full p-3">
+                      <ArrowRight className="h-6 w-6 text-green-600" />
+                    </div>
+                  </div>
                 </div>
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between mb-2">
                     <h3 className="text-lg font-semibold group-hover:text-green-600 transition-colors">
                       {category.name}
                     </h3>
-                    <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-green-600 group-hover:translate-x-1 transition-all" />
                   </div>
                   <p className="text-sm text-muted-foreground mb-3">{category.description}</p>
                   <div className="text-xs font-medium text-green-600">{category.itemCount}</div>

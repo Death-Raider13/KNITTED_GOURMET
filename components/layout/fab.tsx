@@ -2,68 +2,73 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 import { MessageCircle, Phone, Mail, X, HelpCircle } from "lucide-react"
-import Link from "next/link"
 
 export function FloatingActionButton() {
   const [isOpen, setIsOpen] = useState(false)
 
-  const actions = [
+  const contactOptions = [
     {
       icon: MessageCircle,
       label: "Live Chat",
-      href: "/contact",
+      action: () => console.log("Opening live chat"),
       color: "bg-blue-600 hover:bg-blue-700",
     },
     {
       icon: Phone,
       label: "Call Us",
-      href: "tel:+2348123456789",
+      action: () => window.open("tel:+2348001234567"),
       color: "bg-green-600 hover:bg-green-700",
     },
     {
       icon: Mail,
       label: "Email",
-      href: "mailto:support@knittedgourmet.ng",
+      action: () => window.open("mailto:support@knittedgourmet.ng"),
       color: "bg-purple-600 hover:bg-purple-700",
     },
     {
       icon: HelpCircle,
       label: "FAQ",
-      href: "/faq",
+      action: () => window.open("/faq", "_self"),
       color: "bg-orange-600 hover:bg-orange-700",
     },
   ]
 
   return (
     <div className="fixed bottom-6 right-6 z-50">
-      {/* Action Buttons */}
-      <div
-        className={`flex flex-col gap-3 mb-3 transition-all duration-300 ${
-          isOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
-        }`}
-      >
-        {actions.map((action, index) => (
-          <div key={index} className="flex items-center gap-3">
-            <div className="bg-white px-3 py-2 rounded-lg shadow-lg border text-sm font-medium whitespace-nowrap">
-              {action.label}
+      {/* Contact Options */}
+      {isOpen && (
+        <Card className="mb-4 shadow-lg border-green-100">
+          <CardContent className="p-4">
+            <div className="space-y-2">
+              <h3 className="font-semibold text-sm mb-3">How can we help?</h3>
+              {contactOptions.map((option, index) => {
+                const IconComponent = option.icon
+                return (
+                  <Button
+                    key={index}
+                    variant="ghost"
+                    className="w-full justify-start h-auto p-3 hover:bg-green-50"
+                    onClick={option.action}
+                  >
+                    <div className={`p-2 rounded-full ${option.color} mr-3`}>
+                      <IconComponent className="h-4 w-4 text-white" />
+                    </div>
+                    <span className="text-sm">{option.label}</span>
+                  </Button>
+                )
+              })}
             </div>
-            <Button size="icon" className={`h-12 w-12 rounded-full shadow-lg ${action.color}`} asChild>
-              <Link href={action.href}>
-                <action.icon className="h-5 w-5" />
-              </Link>
-            </Button>
-          </div>
-        ))}
-      </div>
+          </CardContent>
+        </Card>
+      )}
 
-      {/* Main FAB */}
+      {/* Main FAB Button */}
       <Button
-        size="icon"
-        className={`h-14 w-14 rounded-full shadow-lg transition-all duration-300 ${
-          isOpen
-            ? "bg-red-600 hover:bg-red-700 rotate-45"
-            : "bg-gradient-to-r from-green-600 to-red-600 hover:from-green-700 hover:to-red-700"
+        size="lg"
+        className={`rounded-full w-14 h-14 shadow-lg transition-all duration-300 ${
+          isOpen ? "bg-red-600 hover:bg-red-700 rotate-45" : "bg-green-600 hover:bg-green-700"
         }`}
         onClick={() => setIsOpen(!isOpen)}
       >

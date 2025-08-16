@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -25,26 +24,11 @@ export default function SignInPage() {
   const router = useRouter()
   const { toast } = useToast()
 
-  // Admin emails
-  const adminEmails = {
-    "lateefedidi4@gmail.com": "ADMIN_LATEEF",
-    "edidifathia73@gmail.com": "ADMIN_FATHIA",
-  }
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
 
     try {
-      // Check if this is an admin email
-      if (email in adminEmails) {
-        // Store admin email in localStorage and redirect to admin login
-        localStorage.setItem("adminEmail", email)
-        router.push("/admin/login")
-        return
-      }
-
-      // Regular user authentication with Supabase
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -70,30 +54,46 @@ export default function SignInPage() {
       }
 
       if (data.user) {
-        // Get user profile from Supabase
-        const { data: profile } = await supabase.from("profiles").select("*").eq("id", data.user.id).single()
+        // Get user profile
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", data.user.id)
+          .single()
 
-        const userData = {
-          id: data.user.id,
-          email: data.user.email,
-          name: profile?.full_name || data.user.email?.split("@")[0],
-          type: "user",
-          emailVerified: data.user.email_confirmed_at !== null,
+        if (profileError) {
+          console.error("Profile fetch error:", profileError)
+          toast({
+            title: "Profile Error",
+            description: "Could not load user profile. Please try again.",
+            variant: "destructive",
+          })
+          return
         }
 
-        localStorage.setItem("currentUser", JSON.stringify(userData))
         if (rememberMe) {
           localStorage.setItem("rememberUser", "true")
         }
 
         toast({
           title: "Welcome back!",
-          description: "You have been successfully signed in.",
+          description: `Hello ${profile.full_name || profile.email}!`,
         })
 
-        router.push("/account/dashboard")
+        // Redirect based on user type
+        switch (profile.user_type) {
+          case "admin":
+            router.push("/admin/dashboard")
+            break
+          case "vendor":
+            router.push("/vendor/dashboard")
+            break
+          default:
+            router.push("/account/dashboard")
+        }
       }
     } catch (error) {
+      console.error("Sign in error:", error)
       toast({
         title: "Error",
         description: "An unexpected error occurred. Please try again.",

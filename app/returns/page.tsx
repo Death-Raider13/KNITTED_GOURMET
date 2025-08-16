@@ -1,60 +1,54 @@
 "use client"
 
+import { useState } from "react"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { RotateCcw, Package, Clock, CheckCircle, AlertTriangle, Truck, CreditCard, MessageSquare } from "lucide-react"
-import Link from "next/link"
+import { RotateCcw, Package, Clock, CheckCircle, XCircle, ArrowRight } from "lucide-react"
 
 export default function ReturnsPage() {
-  const returnReasons = [
-    "Item not as described",
-    "Wrong item received",
-    "Damaged during shipping",
-    "Quality issues",
-    "Changed my mind",
-    "Size/fit issues",
-    "Defective product",
-    "Other",
-  ]
+  const [activeTab, setActiveTab] = useState("policy")
 
-  const returnProcess = [
+  const returnSteps = [
     {
       step: 1,
-      title: "Initiate Return",
-      description: "Contact us within 7 days of delivery",
-      icon: MessageSquare,
-      color: "text-blue-600",
-    },
-    {
-      step: 2,
-      title: "Get Approval",
-      description: "We'll review and approve your return request",
+      title: "Check Eligibility",
+      description: "Ensure your item qualifies for return within our 7-day policy",
       icon: CheckCircle,
       color: "text-green-600",
     },
     {
+      step: 2,
+      title: "Request Return",
+      description: "Fill out the return form or contact customer service",
+      icon: Package,
+      color: "text-blue-600",
+    },
+    {
       step: 3,
       title: "Package Item",
-      description: "Pack the item securely in original packaging",
+      description: "Pack the item in original packaging with all accessories",
       icon: Package,
       color: "text-orange-600",
     },
     {
       step: 4,
-      title: "Ship Back",
-      description: "Send the item back using our prepaid label",
-      icon: Truck,
+      title: "Ship or Schedule Pickup",
+      description: "Send the item back or schedule a pickup from your location",
+      icon: RotateCcw,
       color: "text-purple-600",
     },
     {
       step: 5,
-      title: "Get Refund",
-      description: "Receive your refund within 3-5 business days",
-      icon: CreditCard,
+      title: "Receive Refund",
+      description: "Get your refund within 5-7 business days after inspection",
+      icon: CheckCircle,
       color: "text-green-600",
     },
   ]
@@ -62,286 +56,312 @@ export default function ReturnsPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section className="bg-gradient-to-r from-orange-600 to-red-600 text-white py-16">
-          <div className="container mx-auto px-4 text-center">
-            <div className="mb-6">
-              <RotateCcw className="h-16 w-16 mx-auto mb-4" />
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Returns & Exchanges</h1>
-            <p className="text-xl mb-8 max-w-2xl mx-auto">
-              We want you to be completely satisfied with your purchase. Learn about our hassle-free return policy.
+      <main className="flex-1 py-8">
+        <div className="container mx-auto px-4">
+          {/* Header */}
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-bold mb-4 text-green-600">Returns & Exchanges</h1>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              We want you to be completely satisfied with your purchase. Learn about our return policy and process.
             </p>
-            <Button size="lg" className="bg-white text-orange-600 hover:bg-gray-100">
-              Start a Return
-            </Button>
-          </div>
-        </section>
-
-        <div className="container mx-auto px-4 py-12">
-          {/* Quick Overview */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <Card className="text-center">
-              <CardContent className="pt-6">
-                <Clock className="h-12 w-12 mx-auto mb-4 text-blue-600" />
-                <h3 className="font-semibold mb-2">7-Day Return Window</h3>
-                <p className="text-sm text-muted-foreground">
-                  Return items within 7 days of delivery for a full refund
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="text-center">
-              <CardContent className="pt-6">
-                <Package className="h-12 w-12 mx-auto mb-4 text-green-600" />
-                <h3 className="font-semibold mb-2">Free Return Shipping</h3>
-                <p className="text-sm text-muted-foreground">We provide prepaid return labels for eligible returns</p>
-              </CardContent>
-            </Card>
-            <Card className="text-center">
-              <CardContent className="pt-6">
-                <CreditCard className="h-12 w-12 mx-auto mb-4 text-purple-600" />
-                <h3 className="font-semibold mb-2">Quick Refunds</h3>
-                <p className="text-sm text-muted-foreground">Refunds processed within 3-5 business days</p>
-              </CardContent>
-            </Card>
           </div>
 
-          <Tabs defaultValue="policy" className="space-y-8">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="policy">Return Policy</TabsTrigger>
-              <TabsTrigger value="process">Return Process</TabsTrigger>
-              <TabsTrigger value="exchanges">Exchanges</TabsTrigger>
-              <TabsTrigger value="contact">Contact Us</TabsTrigger>
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className="grid w-full grid-cols-3 bg-green-50">
+              <TabsTrigger value="policy" className="data-[state=active]:bg-green-600 data-[state=active]:text-white">
+                Return Policy
+              </TabsTrigger>
+              <TabsTrigger value="process" className="data-[state=active]:bg-green-600 data-[state=active]:text-white">
+                Return Process
+              </TabsTrigger>
+              <TabsTrigger value="form" className="data-[state=active]:bg-green-600 data-[state=active]:text-white">
+                Return Request
+              </TabsTrigger>
             </TabsList>
 
-            {/* Return Policy Tab */}
-            <TabsContent value="policy" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CheckCircle className="h-5 w-5 text-green-600" />
-                    What Can Be Returned
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-3">
-                      <h4 className="font-medium text-green-600">✅ Returnable Items</h4>
-                      <ul className="space-y-2 text-sm">
-                        <li>• Handcrafted bags and purses</li>
-                        <li>• Jewelry and accessories</li>
-                        <li>• Clothing items (unworn, with tags)</li>
-                        <li>• Non-perishable craft items</li>
-                        <li>• Damaged or defective products</li>
-                      </ul>
+            <TabsContent value="policy" className="mt-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Return Policy */}
+                <Card className="border-green-100">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-green-600">
+                      <CheckCircle className="h-5 w-5" />
+                      What Can Be Returned
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-start gap-3">
+                      <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
+                      <div>
+                        <p className="font-medium">Clothing & Accessories</p>
+                        <p className="text-sm text-muted-foreground">Unworn items with original tags</p>
+                      </div>
                     </div>
-                    <div className="space-y-3">
-                      <h4 className="font-medium text-red-600">❌ Non-Returnable Items</h4>
-                      <ul className="space-y-2 text-sm">
-                        <li>• Perishable confectioneries</li>
-                        <li>• Custom-made items</li>
-                        <li>• Items consumed or used</li>
-                        <li>• Items without original packaging</li>
-                        <li>• Items returned after 7 days</li>
-                      </ul>
+                    <div className="flex items-start gap-3">
+                      <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
+                      <div>
+                        <p className="font-medium">Bags & Purses</p>
+                        <p className="text-sm text-muted-foreground">Unused items in original packaging</p>
+                      </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+                    <div className="flex items-start gap-3">
+                      <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
+                      <div>
+                        <p className="font-medium">Jewelry</p>
+                        <p className="text-sm text-muted-foreground">Items in original condition and packaging</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
+                      <div>
+                        <p className="font-medium">Defective Items</p>
+                        <p className="text-sm text-muted-foreground">Items with manufacturing defects</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <AlertTriangle className="h-5 w-5 text-orange-600" />
-                    Return Conditions
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                      <h4 className="font-medium mb-2">Important Requirements:</h4>
-                      <ul className="space-y-1 text-sm">
-                        <li>• Items must be in original condition and packaging</li>
-                        <li>• All tags and labels must be attached</li>
-                        <li>• Return must be initiated within 7 days of delivery</li>
-                        <li>• Original receipt or order number required</li>
-                        <li>• Items must be clean and undamaged</li>
-                      </ul>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* What Cannot Be Returned */}
+                <Card className="border-red-100">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-red-600">
+                      <XCircle className="h-5 w-5" />
+                      What Cannot Be Returned
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-start gap-3">
+                      <XCircle className="h-5 w-5 text-red-600 mt-0.5" />
                       <div>
-                        <h4 className="font-medium mb-2">Refund Timeline</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Once we receive your returned item, we'll inspect it and process your refund within 3-5
-                          business days. The refund will be credited to your original payment method.
-                        </p>
-                      </div>
-                      <div>
-                        <h4 className="font-medium mb-2">Return Shipping</h4>
-                        <p className="text-sm text-muted-foreground">
-                          We provide free return shipping labels for defective or incorrect items. For other returns,
-                          return shipping costs may apply.
-                        </p>
+                        <p className="font-medium">Confectioneries & Food Items</p>
+                        <p className="text-sm text-muted-foreground">For hygiene and safety reasons</p>
                       </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+                    <div className="flex items-start gap-3">
+                      <XCircle className="h-5 w-5 text-red-600 mt-0.5" />
+                      <div>
+                        <p className="font-medium">Custom/Personalized Items</p>
+                        <p className="text-sm text-muted-foreground">Made-to-order products</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <XCircle className="h-5 w-5 text-red-600 mt-0.5" />
+                      <div>
+                        <p className="font-medium">Items After 7 Days</p>
+                        <p className="text-sm text-muted-foreground">Returns must be initiated within 7 days</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <XCircle className="h-5 w-5 text-red-600 mt-0.5" />
+                      <div>
+                        <p className="font-medium">Damaged by Customer</p>
+                        <p className="text-sm text-muted-foreground">Items damaged through misuse</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Key Policy Points */}
+              <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <Card className="text-center border-green-100">
+                  <CardContent className="p-6">
+                    <Clock className="h-12 w-12 text-green-600 mx-auto mb-4" />
+                    <h3 className="font-semibold mb-2">7-Day Window</h3>
+                    <p className="text-sm text-muted-foreground">Returns must be initiated within 7 days of delivery</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="text-center border-green-100">
+                  <CardContent className="p-6">
+                    <Package className="h-12 w-12 text-green-600 mx-auto mb-4" />
+                    <h3 className="font-semibold mb-2">Original Condition</h3>
+                    <p className="text-sm text-muted-foreground">Items must be unused and in original packaging</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="text-center border-green-100">
+                  <CardContent className="p-6">
+                    <RotateCcw className="h-12 w-12 text-green-600 mx-auto mb-4" />
+                    <h3 className="font-semibold mb-2">Free Returns</h3>
+                    <p className="text-sm text-muted-foreground">We cover return shipping for defective items</p>
+                  </CardContent>
+                </Card>
+              </div>
             </TabsContent>
 
-            {/* Return Process Tab */}
-            <TabsContent value="process" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Step-by-Step Return Process</CardTitle>
-                  <CardDescription>Follow these simple steps to return your item</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-6">
-                    {returnProcess.map((step, index) => (
-                      <div key={step.step} className="flex items-start gap-4">
+            <TabsContent value="process" className="mt-8">
+              <div className="max-w-4xl mx-auto">
+                <h2 className="text-2xl font-bold text-center mb-8">How to Return Your Item</h2>
+
+                <div className="space-y-8">
+                  {returnSteps.map((step, index) => {
+                    const IconComponent = step.icon
+                    return (
+                      <div key={step.step} className="flex items-start gap-6">
                         <div className="flex-shrink-0">
-                          <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                            <step.icon className={`h-5 w-5 ${step.color}`} />
+                          <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                            <span className="text-green-600 font-bold">{step.step}</span>
                           </div>
                         </div>
                         <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <Badge variant="outline">Step {step.step}</Badge>
-                            <h3 className="font-semibold">{step.title}</h3>
+                          <div className="flex items-center gap-3 mb-2">
+                            <IconComponent className={`h-6 w-6 ${step.color}`} />
+                            <h3 className="text-lg font-semibold">{step.title}</h3>
                           </div>
                           <p className="text-muted-foreground">{step.description}</p>
                         </div>
-                        {index < returnProcess.length - 1 && (
-                          <div className="absolute left-5 mt-10 w-px h-6 bg-gray-200" />
+                        {index < returnSteps.length - 1 && (
+                          <ArrowRight className="h-6 w-6 text-muted-foreground mt-3" />
                         )}
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                    )
+                  })}
+                </div>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Return Reasons</CardTitle>
-                  <CardDescription>Select the reason that best describes your return</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    {returnReasons.map((reason, index) => (
-                      <Badge key={index} variant="outline" className="justify-center p-2">
-                        {reason}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                {/* Additional Information */}
+                <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card className="border-blue-100">
+                    <CardHeader>
+                      <CardTitle className="text-blue-600">Refund Timeline</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ul className="space-y-2 text-sm">
+                        <li>• Return received: 1-2 business days</li>
+                        <li>• Item inspection: 1-2 business days</li>
+                        <li>• Refund processing: 2-3 business days</li>
+                        <li>• Bank processing: 1-2 business days</li>
+                      </ul>
+                      <p className="text-xs text-muted-foreground mt-3">
+                        Total time: 5-7 business days from when we receive your return
+                      </p>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-orange-100">
+                    <CardHeader>
+                      <CardTitle className="text-orange-600">Exchange Process</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ul className="space-y-2 text-sm">
+                        <li>• Contact customer service first</li>
+                        <li>• Confirm new item availability</li>
+                        <li>• Pay difference if applicable</li>
+                        <li>• Send original item back</li>
+                        <li>• Receive new item within 5-7 days</li>
+                      </ul>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
             </TabsContent>
 
-            {/* Exchanges Tab */}
-            <TabsContent value="exchanges" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <RotateCcw className="h-5 w-5 text-blue-600" />
-                    Exchange Policy
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                    <h4 className="font-medium mb-2">Exchange Options:</h4>
-                    <ul className="space-y-1 text-sm">
-                      <li>• Size exchanges for clothing and accessories</li>
-                      <li>• Color exchanges (subject to availability)</li>
-                      <li>• Style exchanges within the same price range</li>
-                      <li>• Defective item replacements</li>
-                    </ul>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <h4 className="font-medium mb-2">Exchange Process</h4>
-                      <ol className="space-y-1 text-sm list-decimal list-inside">
-                        <li>Contact us to request an exchange</li>
-                        <li>We'll check availability of desired item</li>
-                        <li>Send back original item with prepaid label</li>
-                        <li>New item ships once we receive the return</li>
-                      </ol>
+            <TabsContent value="form" className="mt-8">
+              <div className="max-w-2xl mx-auto">
+                <Card className="border-green-100">
+                  <CardHeader>
+                    <CardTitle className="text-green-600">Return Request Form</CardTitle>
+                    <p className="text-muted-foreground">
+                      Fill out this form to initiate a return. We'll get back to you within 24 hours.
+                    </p>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="orderNumber">Order Number *</Label>
+                        <Input id="orderNumber" placeholder="e.g., KG-2024-001234" />
+                      </div>
+                      <div>
+                        <Label htmlFor="email">Email Address *</Label>
+                        <Input id="email" type="email" placeholder="your@email.com" />
+                      </div>
                     </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="firstName">First Name *</Label>
+                        <Input id="firstName" placeholder="Enter your first name" />
+                      </div>
+                      <div>
+                        <Label htmlFor="lastName">Last Name *</Label>
+                        <Input id="lastName" placeholder="Enter your last name" />
+                      </div>
+                    </div>
+
                     <div>
-                      <h4 className="font-medium mb-2">Exchange Timeline</h4>
+                      <Label htmlFor="phone">Phone Number *</Label>
+                      <Input id="phone" placeholder="+234 800 000 0000" />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="returnReason">Reason for Return *</Label>
+                      <Select>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a reason" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="defective">Item is defective</SelectItem>
+                          <SelectItem value="wrong-item">Wrong item received</SelectItem>
+                          <SelectItem value="not-as-described">Not as described</SelectItem>
+                          <SelectItem value="size-issue">Size/fit issue</SelectItem>
+                          <SelectItem value="changed-mind">Changed my mind</SelectItem>
+                          <SelectItem value="damaged">Item arrived damaged</SelectItem>
+                          <SelectItem value="other">Other</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="description">Detailed Description *</Label>
+                      <Textarea
+                        id="description"
+                        placeholder="Please provide details about the issue or reason for return..."
+                        rows={4}
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="preferredResolution">Preferred Resolution *</Label>
+                      <Select>
+                        <SelectTrigger>
+                          <SelectValue placeholder="What would you like us to do?" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="refund">Full refund</SelectItem>
+                          <SelectItem value="exchange">Exchange for same item</SelectItem>
+                          <SelectItem value="store-credit">Store credit</SelectItem>
+                          <SelectItem value="replacement">Replacement item</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="flex items-center space-x-2">
+                      <input type="checkbox" id="terms" className="rounded" />
+                      <Label htmlFor="terms" className="text-sm">
+                        I confirm that the item is in its original condition and packaging, and I understand the return
+                        policy terms.
+                      </Label>
+                    </div>
+
+                    <Button className="w-full bg-green-600 hover:bg-green-700" size="lg">
+                      Submit Return Request
+                    </Button>
+
+                    <div className="text-center">
                       <p className="text-sm text-muted-foreground">
-                        Exchanges typically take 5-7 business days to process. If the desired item is out of stock,
-                        we'll offer a full refund or store credit.
+                        Need help? Contact our support team at{" "}
+                        <a href="mailto:support@knittedgourmet.ng" className="text-green-600 hover:underline">
+                          support@knittedgourmet.ng
+                        </a>{" "}
+                        or call{" "}
+                        <a href="tel:+2348001234567" className="text-green-600 hover:underline">
+                          +234 800 123 4567
+                        </a>
                       </p>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* Contact Tab */}
-            <TabsContent value="contact" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Need Help with Returns?</CardTitle>
-                  <CardDescription>Our customer service team is here to assist you</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                      <h4 className="font-medium">Contact Information</h4>
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-3">
-                          <MessageSquare className="h-5 w-5 text-blue-600" />
-                          <div>
-                            <p className="font-medium">Live Chat</p>
-                            <p className="text-sm text-muted-foreground">Available 9 AM - 6 PM WAT</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <Package className="h-5 w-5 text-green-600" />
-                          <div>
-                            <p className="font-medium">returns@knittedgourmet.ng</p>
-                            <p className="text-sm text-muted-foreground">Email us your return request</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <AlertTriangle className="h-5 w-5 text-orange-600" />
-                          <div>
-                            <p className="font-medium">+234 812 345 6789</p>
-                            <p className="text-sm text-muted-foreground">Call for urgent returns</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="space-y-4">
-                      <h4 className="font-medium">Quick Actions</h4>
-                      <div className="space-y-2">
-                        <Button className="w-full justify-start" asChild>
-                          <Link href="/orders/track">
-                            <Package className="h-4 w-4 mr-2" />
-                            Track Your Order
-                          </Link>
-                        </Button>
-                        <Button variant="outline" className="w-full justify-start bg-transparent" asChild>
-                          <Link href="/contact">
-                            <MessageSquare className="h-4 w-4 mr-2" />
-                            Contact Support
-                          </Link>
-                        </Button>
-                        <Button variant="outline" className="w-full justify-start bg-transparent" asChild>
-                          <Link href="/faq">
-                            <AlertTriangle className="h-4 w-4 mr-2" />
-                            View FAQ
-                          </Link>
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </div>
             </TabsContent>
           </Tabs>
         </div>

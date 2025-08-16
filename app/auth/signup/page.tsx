@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -10,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Eye, EyeOff, Mail, Lock, User, ArrowLeft } from "lucide-react"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
@@ -22,64 +22,83 @@ export default function SignUpPage() {
     email: "",
     password: "",
     confirmPassword: "",
+    userType: "customer" as "customer" | "vendor",
+    agreeToTerms: false,
   })
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [agreeToTerms, setAgreeToTerms] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    })
+  const handleInputChange = (field: string, value: any) => {
+    setFormData((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const validateForm = () => {
+    if (!formData.fullName.trim()) {
+      toast({
+        title: "Validation Error",
+        description: "Please enter your full name.",
+        variant: "destructive",
+      })
+      return false
+    }
+
+    if (!formData.email.trim()) {
+      toast({
+        title: "Validation Error",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      })
+      return false
+    }
+
+    if (formData.password.length < 6) {
+      toast({
+        title: "Validation Error",
+        description: "Password must be at least 6 characters long.",
+        variant: "destructive",
+      })
+      return false
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      toast({
+        title: "Validation Error",
+        description: "Passwords do not match.",
+        variant: "destructive",
+      })
+      return false
+    }
+
+    if (!formData.agreeToTerms) {
+      toast({
+        title: "Validation Error",
+        description: "Please agree to the terms and conditions.",
+        variant: "destructive",
+      })
+      return false
+    }
+
+    return true
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!validateForm()) return
+
     setIsLoading(true)
 
     try {
-      // Validation
-      if (formData.password !== formData.confirmPassword) {
-        toast({
-          title: "Password Mismatch",
-          description: "Passwords do not match. Please try again.",
-          variant: "destructive",
-        })
-        setIsLoading(false)
-        return
-      }
-
-      if (formData.password.length < 6) {
-        toast({
-          title: "Weak Password",
-          description: "Password must be at least 6 characters long.",
-          variant: "destructive",
-        })
-        setIsLoading(false)
-        return
-      }
-
-      if (!agreeToTerms) {
-        toast({
-          title: "Terms Required",
-          description: "Please agree to the terms and conditions.",
-          variant: "destructive",
-        })
-        setIsLoading(false)
-        return
-      }
-
-      // Sign up with Supabase
       const { data, error } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
         options: {
           data: {
             full_name: formData.fullName,
+            user_type: formData.userType,
           },
         },
       })
@@ -99,9 +118,11 @@ export default function SignUpPage() {
           description: "Please check your email to verify your account.",
         })
 
+        // Redirect to email verification page
         router.push(`/auth/verify-email?email=${encodeURIComponent(formData.email)}`)
       }
     } catch (error) {
+      console.error("Sign up error:", error)
       toast({
         title: "Error",
         description: "An unexpected error occurred. Please try again.",
@@ -122,7 +143,7 @@ export default function SignUpPage() {
               <User className="h-6 w-6 text-white" />
             </div>
             <CardTitle className="text-2xl">Create Account</CardTitle>
-            <CardDescription>Join KNITTED_GOURMET and discover amazing Nigerian products</CardDescription>
+            <CardDescription>Join the KNITTED_GOURMET community</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -132,12 +153,11 @@ export default function SignUpPage() {
                   <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="fullName"
-                    name="fullName"
                     type="text"
                     placeholder="Enter your full name"
                     className="pl-10"
                     value={formData.fullName}
-                    onChange={handleInputChange}
+                    onChange={(e) => handleInputChange("fullName", e.target.value)}
                     required
                   />
                 </div>
@@ -149,12 +169,11 @@ export default function SignUpPage() {
                   <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="email"
-                    name="email"
                     type="email"
                     placeholder="Enter your email"
                     className="pl-10"
                     value={formData.email}
-                    onChange={handleInputChange}
+                    onChange={(e) => handleInputChange("email", e.target.value)}
                     required
                   />
                 </div>
@@ -166,12 +185,11 @@ export default function SignUpPage() {
                   <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="password"
-                    name="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Create a password"
                     className="pl-10 pr-10"
                     value={formData.password}
-                    onChange={handleInputChange}
+                    onChange={(e) => handleInputChange("password", e.target.value)}
                     required
                   />
                   <Button
@@ -192,12 +210,11 @@ export default function SignUpPage() {
                   <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="confirmPassword"
-                    name="confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
                     placeholder="Confirm your password"
                     className="pl-10 pr-10"
                     value={formData.confirmPassword}
-                    onChange={handleInputChange}
+                    onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
                     required
                   />
                   <Button
@@ -212,16 +229,37 @@ export default function SignUpPage() {
                 </div>
               </div>
 
+              <div className="space-y-3">
+                <Label>Account Type</Label>
+                <RadioGroup
+                  value={formData.userType}
+                  onValueChange={(value) => handleInputChange("userType", value as "customer" | "vendor")}
+                >
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="customer" id="customer" />
+                    <Label htmlFor="customer">Customer - I want to buy products</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="vendor" id="vendor" />
+                    <Label htmlFor="vendor">Vendor - I want to sell my products</Label>
+                  </div>
+                </RadioGroup>
+              </div>
+
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="terms"
-                  checked={agreeToTerms}
-                  onCheckedChange={(checked) => setAgreeToTerms(checked as boolean)}
+                  checked={formData.agreeToTerms}
+                  onCheckedChange={(checked) => handleInputChange("agreeToTerms", checked)}
                 />
                 <Label htmlFor="terms" className="text-sm">
                   I agree to the{" "}
                   <Link href="/terms/user" className="text-green-600 hover:underline">
-                    Terms and Conditions
+                    Terms of Service
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/privacy" className="text-green-600 hover:underline">
+                    Privacy Policy
                   </Link>
                 </Label>
               </div>

@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Star, MapPin, Package } from "lucide-react"
+import Image from "next/image"
 
 const spotlightVendors = [
   {
@@ -14,7 +15,7 @@ const spotlightVendors = [
     rating: 4.9,
     reviews: 342,
     products: 45,
-    image: "/placeholder.svg?height=200&width=200&text=Sweet+Lagos",
+    image: "/images/vendors/vendor-1.png",
     badge: "Top Rated",
     specialties: ["Chin Chin", "Puff Puff", "Meat Pie"],
   },
@@ -27,7 +28,7 @@ const spotlightVendors = [
     rating: 4.8,
     reviews: 198,
     products: 67,
-    image: "/placeholder.svg?height=200&width=200&text=Ankara+Crafts",
+    image: "/images/vendors/vendor-2.png",
     badge: "Eco-Friendly",
     specialties: ["Ankara Bags", "Traditional Bags", "Accessories"],
   },
@@ -40,7 +41,7 @@ const spotlightVendors = [
     rating: 5.0,
     reviews: 156,
     products: 89,
-    image: "/placeholder.svg?height=200&width=200&text=Nigerian+Beads",
+    image: "/images/vendors/vendor-3.png",
     badge: "Premium",
     specialties: ["Beads", "Necklaces", "Bracelets"],
   },
@@ -66,10 +67,12 @@ export function VendorSpotlight() {
               <CardContent className="p-6">
                 <div className="flex items-start space-x-4 mb-4">
                   <div className="relative">
-                    <img
+                    <Image
                       src={vendor.image || "/placeholder.svg"}
                       alt={vendor.name}
-                      className="w-16 h-16 rounded-full object-cover"
+                      width={64}
+                      height={64}
+                      className="rounded-full object-cover"
                     />
                     <Badge className="absolute -top-2 -right-2 text-xs px-2 py-1 bg-green-600">{vendor.badge}</Badge>
                   </div>

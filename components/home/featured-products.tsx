@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Star, Heart, ShoppingCart } from "lucide-react"
+import Image from "next/image"
 
 const featuredProducts = [
   {
@@ -12,7 +13,7 @@ const featuredProducts = [
     originalPrice: 3000,
     rating: 4.8,
     reviews: 124,
-    image: "/placeholder.svg?height=300&width=300&text=Premium+Chin+Chin",
+    image: "/images/products/confectionery-1.png",
     vendor: "Sweet Lagos Confectionery",
     badge: "Best Seller",
   },
@@ -22,7 +23,7 @@ const featuredProducts = [
     price: 8500,
     rating: 4.9,
     reviews: 89,
-    image: "/placeholder.svg?height=300&width=300&text=Ankara+Handbag",
+    image: "/images/products/crocheted-bag-1.png",
     vendor: "Ankara Crafts Nigeria",
     badge: "New",
   },
@@ -33,7 +34,7 @@ const featuredProducts = [
     originalPrice: 7500,
     rating: 4.7,
     reviews: 156,
-    image: "/placeholder.svg?height=300&width=300&text=Traditional+Bag",
+    image: "/images/products/crocheted-bag-2.png",
     vendor: "Craft Corner Lagos",
   },
   {
@@ -42,7 +43,7 @@ const featuredProducts = [
     price: 3000,
     rating: 5.0,
     reviews: 43,
-    image: "/placeholder.svg?height=300&width=300&text=Meat+Pie",
+    image: "/images/products/confectionery-2.png",
     vendor: "Sweet Lagos Confectionery",
     badge: "Featured",
   },
@@ -67,10 +68,11 @@ export function FeaturedProducts() {
                 <Button variant="ghost" size="icon" className="absolute top-3 right-3 z-10 bg-white/80 hover:bg-white">
                   <Heart className="h-4 w-4" />
                 </Button>
-                <img
+                <Image
                   src={product.image || "/placeholder.svg"}
                   alt={product.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-300"
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
                 <Button
@@ -126,7 +128,7 @@ export function FeaturedProducts() {
             className="border-green-600 text-green-600 hover:bg-green-50 bg-transparent"
             asChild
           >
-            <Link href="/products">View All Products</Link>
+            <Link href="/shop">View All Products</Link>
           </Button>
         </div>
       </div>

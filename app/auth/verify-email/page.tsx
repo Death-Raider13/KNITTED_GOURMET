@@ -79,6 +79,7 @@ export default function VerifyEmailPage() {
         setResendCooldown(60) // 60 second cooldown
       }
     } catch (error) {
+      console.error("Resend error:", error)
       toast({
         title: "Error",
         description: "Failed to resend verification email. Please try again.",
